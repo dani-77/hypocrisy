@@ -56,7 +56,7 @@ MenuWindow {
     DBusMenu {
         id: content
         // Empty between levels.
-        onEntriesChanged: if (menu.selected >= entries.length) menu.selected = -1
+        onEntriesChanged: if (menu.selected >= content.entries.length) menu.selected = -1
         onGone: menu.hide()
     }
 
