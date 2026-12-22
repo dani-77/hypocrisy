@@ -1,6 +1,7 @@
 #include "cmushost.h"
 #include "iconprovider.h"
 #include "ipc.h"
+#include "layershell.h"
 #include "trayitem.h"
 
 #include <QCommandLineParser>
@@ -28,7 +29,7 @@ int main(int argc, char **argv)
 
     const bool choosePlatform = qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM");
     if (choosePlatform)
-        qputenv("QT_QPA_PLATFORM", "xcb");
+        qputenv("QT_QPA_PLATFORM", qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY") ? "xcb" : "wayland");
     QGuiApplication app(argc, argv);
     // Not for the programs the launcher starts.
     if (choosePlatform)
@@ -42,8 +43,8 @@ int main(int argc, char **argv)
     parser.addVersionOption();
     parser.process(app);
 
-    if (app.platformName() != QLatin1String("xcb")) {
-        std::fputs("hypocrisy: an X11 session is required\n", stderr);
+    if (app.platformName() != QLatin1String("xcb") && !LayerShell::active()) {
+        std::fputs("hypocrisy: an X11 or Wayland session is required\n", stderr);
         return 1;
     }
 

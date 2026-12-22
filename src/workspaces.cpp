@@ -1,5 +1,7 @@
 #include "workspaces.h"
 
+#include "extworkspaces.h"
+
 #include <QGuiApplication>
 
 #include <cstdlib>
@@ -19,6 +21,11 @@ constexpr quint32 MaxDesktops = 256;
 
 Workspaces::Workspaces(QObject *parent) : QObject(parent)
 {
+    if (auto *wayland = qGuiApp->nativeInterface<QNativeInterface::QWaylandApplication>()) {
+        m_wayland = new ExtWorkspaces(wayland->display(), this);
+        connect(m_wayland, &ExtWorkspaces::changed, this, &Workspaces::refreshWayland);
+        return;
+    }
     auto *x11 = qGuiApp->nativeInterface<QNativeInterface::QX11Application>();
     if (!x11)
         return;
@@ -129,8 +136,29 @@ void Workspaces::refresh()
     emit changed();
 }
 
+void Workspaces::refreshWayland()
+{
+    m_count = 0;
+    m_current = -1;
+    m_names.clear();
+    m_urgent.clear();
+    for (const auto *workspace : m_wayland->visible()) {
+        if (m_current < 0 && ExtWorkspaces::isActive(*workspace))
+            m_current = m_count;
+        m_names << workspace->name;
+        m_urgent << ExtWorkspaces::isUrgent(*workspace);
+        ++m_count;
+    }
+    emit changed();
+}
+
 void Workspaces::select(int index)
 {
+    if (m_wayland) {
+        if (index != m_current)
+            m_wayland->activate(index);
+        return;
+    }
     if (!m_connection || index < 0 || index >= m_count || index == m_current)
         return;
     xcb_client_message_event_t event = {};

@@ -1,5 +1,6 @@
 #include "rootpixmap.h"
 
+#include <QGuiApplication>
 #include <xcb/randr.h>
 #include <xcb/xcb.h>
 
@@ -22,11 +23,11 @@ struct Disconnect {
 };
 using Connection = std::unique_ptr<xcb_connection_t, Disconnect>;
 
-struct Display {
+struct Server {
     Connection connection;
     xcb_screen_t *screen = nullptr;
 
-    Display()
+    Server()
     {
         int number = 0;
         connection.reset(xcb_connect(nullptr, &number));
@@ -58,7 +59,10 @@ xcb_pixmap_t pixmapProperty(xcb_connection_t *c, xcb_window_t root, xcb_atom_t p
 
 RootPixmap::Layout RootPixmap::layout()
 {
-    const Display display;
+    // Not the root window of Xwayland.
+    if (QGuiApplication::platformName() != QLatin1String("xcb"))
+        return {};
+    const Server display;
     if (!display.screen)
         return {};
     xcb_connection_t *c = display.connection.get();
@@ -91,7 +95,7 @@ RootPixmap::Layout RootPixmap::layout()
 QString RootPixmap::set(const QImage &source)
 {
     // Its own connection, because the pixmap has to outlive its client.
-    const Display display;
+    const Server display;
     if (!display.screen)
         return u"Cannot connect to the X server"_s;
     xcb_connection_t *c = display.connection.get();

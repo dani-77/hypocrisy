@@ -1,5 +1,7 @@
 #include "compositor.h"
 
+#include "layershell.h"
+
 #include <QGuiApplication>
 
 #include <xcb/xfixes.h>
@@ -8,6 +10,8 @@
 
 Compositor::Compositor(QObject *parent) : QObject(parent)
 {
+    // Wayland always has one.
+    m_running = LayerShell::active();
     auto *x11 = qGuiApp->nativeInterface<QNativeInterface::QX11Application>();
     if (!x11)
         return;

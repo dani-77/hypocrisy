@@ -14,10 +14,10 @@ MenuWindow {
     readonly property color cardHoverColor: Colors.blend(Colors.bg, Qt.color("white"), 0.08)
     readonly property color mutedLabel: Colors.blend(Colors.muted, Colors.fgDark, 0.48)
 
-    x: targetScreen.virtualX + 10
-    y: targetScreen.virtualY + 58
-    width: Math.min(460, targetScreen.width - 20)
-    height: mainCol.implicitHeight + 32
+    boxX: 10
+    boxY: 58
+    boxWidth: Math.min(460, targetScreen.width - 20)
+    boxHeight: mainCol.implicitHeight + 32
     title: "Hypocrisy Dashboard"
     boxColor: Colors.bg
     borderColor: Colors.muted

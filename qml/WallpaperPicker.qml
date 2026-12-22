@@ -7,8 +7,8 @@ import Hypocrisy
 MenuWindow {
     id: picker
 
-    width: Math.min(720, targetScreen.width - 20)
-    height: Math.min(520, targetScreen.height - 20)
+    boxWidth: Math.min(720, targetScreen.width - 20)
+    boxHeight: Math.min(520, targetScreen.height - 20)
     title: "Hypocrisy Wallpaper"
     boxColor: Colors.bg
     borderColor: Colors.magenta

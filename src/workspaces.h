@@ -8,7 +8,10 @@
 
 #include <xcb/xcb.h>
 
-// Virtual desktops, as the window manager publishes them on the root window.
+class ExtWorkspaces;
+
+// Virtual desktops: on X11, as the window manager publishes them on the root
+// window. On Wayland, from ExtWorkspaces, which does not count the windows.
 class Workspaces : public QObject, public QAbstractNativeEventFilter
 {
     Q_OBJECT
@@ -43,10 +46,12 @@ private:
     enum Atom { NumberOfDesktops, CurrentDesktop, DesktopNames, WindowCounts, Urgent, Utf8String, AtomCount };
 
     void refresh();
+    void refreshWayland();
     QList<quint32> cardinals(Atom atom, quint32 length) const;
     QStringList readNames() const;
     QList<int> perDesktop(Atom atom, int count) const;
 
+    ExtWorkspaces *m_wayland = nullptr;
     xcb_connection_t *m_connection = nullptr;
     xcb_window_t m_root = XCB_WINDOW_NONE;
     xcb_atom_t m_atoms[AtomCount] = {};

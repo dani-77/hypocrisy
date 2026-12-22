@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(hypocrisy VERSION 0.1.1 LANGUAGES CXX)
+project(hypocrisy VERSION 0.1.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -11,11 +11,27 @@ endif()
 find_package(Qt6 6.7 REQUIRED COMPONENTS Concurrent Core DBus Gui Network Qml Quick)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(XCB REQUIRED IMPORTED_TARGET xcb xcb-randr xcb-xfixes)
+# Wayland
+find_package(LayerShellQt REQUIRED)
+pkg_check_modules(WAYLAND REQUIRED IMPORTED_TARGET wayland-client)
+pkg_get_variable(WAYLAND_PROTOCOLS wayland-protocols pkgdatadir)
+pkg_get_variable(WAYLAND_SCANNER wayland-scanner wayland_scanner)
 include(GNUInstallDirs)
 
 qt_standard_project_setup(REQUIRES 6.7)
 
 qt_add_executable(hypocrisy src/main.cpp)
+
+set(EXT_WORKSPACE ${WAYLAND_PROTOCOLS}/staging/ext-workspace/ext-workspace-v1.xml)
+set(EXT_WORKSPACE_HEADER ${CMAKE_CURRENT_BINARY_DIR}/protocols/ext-workspace-v1-client-protocol.h)
+set(EXT_WORKSPACE_CODE ${CMAKE_CURRENT_BINARY_DIR}/protocols/ext-workspace-v1-protocol.c)
+file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/protocols)
+add_custom_command(OUTPUT ${EXT_WORKSPACE_HEADER} ${EXT_WORKSPACE_CODE}
+    COMMAND ${WAYLAND_SCANNER} client-header ${EXT_WORKSPACE} ${EXT_WORKSPACE_HEADER}
+    COMMAND ${WAYLAND_SCANNER} private-code ${EXT_WORKSPACE} ${EXT_WORKSPACE_CODE}
+    DEPENDS ${EXT_WORKSPACE}
+)
+target_sources(hypocrisy PRIVATE ${EXT_WORKSPACE_HEADER} ${EXT_WORKSPACE_CODE})
 
 set_source_files_properties(qml/Colors.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set(QML_FILES
@@ -53,8 +69,10 @@ qt_add_qml_module(hypocrisy
         src/dbusproperties.cpp src/dbusproperties.h
         src/desktopentry.cpp src/desktopentry.h
         src/dock.cpp src/dock.h
+        src/extworkspaces.cpp src/extworkspaces.h
         src/iconprovider.cpp src/iconprovider.h
         src/ipc.cpp src/ipc.h
+        src/layershell.cpp src/layershell.h
         src/network.cpp src/network.h
         src/popupgrab.h
         src/rootpixmap.cpp src/rootpixmap.h
@@ -85,10 +103,10 @@ qt_add_resources(hypocrisy data
         scripts/session.sh
 )
 
-target_include_directories(hypocrisy PRIVATE src)
+target_include_directories(hypocrisy PRIVATE src ${CMAKE_CURRENT_BINARY_DIR}/protocols)
 target_compile_definitions(hypocrisy PRIVATE HYPOCRISY_VERSION="${PROJECT_VERSION}")
 target_compile_options(hypocrisy PRIVATE -Wall -Wextra)
-target_link_libraries(hypocrisy PRIVATE Qt6::Concurrent Qt6::Core Qt6::DBus Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick PkgConfig::XCB)
+target_link_libraries(hypocrisy PRIVATE Qt6::Concurrent Qt6::Core Qt6::DBus Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick PkgConfig::XCB PkgConfig::WAYLAND LayerShellQt::Interface)
 
 include(CTest)
 if(BUILD_TESTING)

@@ -17,6 +17,7 @@ Window {
 
     readonly property int gap: 10
     readonly property int topGap: 8
+    readonly property bool managed: Dock.supported || LayerShell.active
     readonly property bool compact: width < 760
 
     x: screen.virtualX + gap
@@ -26,14 +27,14 @@ Window {
     title: "Hypocrisy"
     // As a dock, the window manager has to see it. Otherwise it stays out of the
     // way: wmd77 keeps the space free with reserve_top.
-    flags: (Dock.supported ? 0 : Qt.X11BypassWindowManagerHint) | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus
+    flags: (managed ? 0 : Qt.X11BypassWindowManagerHint) | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus
     visible: false
     color: "transparent"
 
     Component.onCompleted: {
         reserve();
         visible = true;
-        if (!Dock.supported)
+        if (!managed)
             Qt.callLater(() => bar.lower());
     }
 
@@ -42,7 +43,9 @@ Window {
     onWidthChanged: Qt.callLater(reserve)
 
     function reserve() {
-        if (Dock.supported)
+        if (LayerShell.active)
+            LayerShell.panel(bar, gap, topGap);
+        else if (Dock.supported)
             Dock.reserve(bar);
     }
 
@@ -358,14 +361,20 @@ Window {
         required property string text
 
         screen: bar.screen
-        x: Math.max(screen.virtualX + bar.gap, Math.min(
-            bar.x + anchorCenter - width / 2,
-            screen.virtualX + screen.width - width - bar.gap))
-        y: bar.y + bar.height + bar.gap
+        // Inside the screen.
+        readonly property int left: Math.max(bar.gap, Math.min(
+            bar.gap + anchorCenter - width / 2, screen.width - width - bar.gap))
+        readonly property int top: bar.topGap + bar.height + bar.gap
+
+        x: screen.virtualX + left
+        y: screen.virtualY + top
         width: Math.min(Math.ceil(tipLabel.implicitWidth) + 24, screen.width - 2 * bar.gap)
         height: tipLabel.implicitHeight + 16
         title: "Hypocrisy Tooltip"
-        flags: Qt.ToolTip | Qt.X11BypassWindowManagerHint | Qt.WindowDoesNotAcceptFocus |
+        Component.onCompleted: LayerShell.place(tip, left, top)
+        onLeftChanged: LayerShell.place(tip, left, top)
+        // layer-shell-qt does not take tooltips.
+        flags: (LayerShell.active ? 0 : Qt.ToolTip) | Qt.X11BypassWindowManagerHint | Qt.WindowDoesNotAcceptFocus |
             Qt.WindowTransparentForInput
         color: "transparent"
 

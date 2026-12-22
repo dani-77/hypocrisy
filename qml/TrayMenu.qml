@@ -9,11 +9,10 @@ MenuWindow {
     property real center: 0
     property int selected: -1
 
-    x: Math.max(targetScreen.virtualX + 10, Math.min(targetScreen.virtualX + center - width / 2,
-        targetScreen.virtualX + targetScreen.width - width - 10))
-    y: targetScreen.virtualY + 56
-    width: 260
-    height: Math.min(Math.max(entries.implicitHeight, 30) + 16, targetScreen.height - 72)
+    boxX: Math.max(10, Math.min(center - boxWidth / 2, targetScreen.width - boxWidth - 10))
+    boxY: 56
+    boxWidth: 260
+    boxHeight: Math.min(Math.max(entries.implicitHeight, 30) + 16, targetScreen.height - 72)
     title: "Hypocrisy Tray Menu"
     borderColor: Colors.magenta
     borderWidth: 1

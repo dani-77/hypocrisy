@@ -14,12 +14,18 @@ Window {
     screen: Application.screens[0]
     width: 300
     height: 56
-    x: screen.virtualX + screen.width - width - 10
-    y: screen.virtualY + 58
+    readonly property int left: screen.width - width - 10
+    readonly property int top: 58
+
+    x: screen.virtualX + left
+    y: screen.virtualY + top
     flags: Qt.X11BypassWindowManagerHint | Qt.FramelessWindowHint |
         Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput
     title: "Hypocrisy OSD"
     color: "transparent"
+
+    Component.onCompleted: LayerShell.place(osd, left, top)
+    onLeftChanged: LayerShell.place(osd, left, top)
 
     function present(what) {
         mode = what;

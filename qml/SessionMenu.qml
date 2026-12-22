@@ -17,8 +17,8 @@ MenuWindow {
         { label: "Log out", icon: "󰍃", color: Colors.red, action: "logout" }
     ]
 
-    width: 220
-    height: choices.implicitHeight + 20
+    boxWidth: 220
+    boxHeight: choices.implicitHeight + 20
     title: "Hypocrisy Session"
     borderColor: Colors.red
 

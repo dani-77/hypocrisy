@@ -47,6 +47,12 @@ const Command *find(const QStringList &words)
 
 QString socketPath()
 {
+    const QString wayland = qEnvironmentVariable("WAYLAND_DISPLAY");
+    // It can be a path.
+    if (!wayland.isEmpty()) {
+        return QDir(QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation))
+            .filePath("hypocrisy-"_L1 + QFileInfo(wayland).fileName() + ".sock"_L1);
+    }
     // ":0.1" and ":0" are the same server.
     QString display = qEnvironmentVariable("DISPLAY");
     const qsizetype screen = display.indexOf(u'.', display.lastIndexOf(u':'));

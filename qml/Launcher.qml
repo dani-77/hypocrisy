@@ -7,8 +7,8 @@ MenuWindow {
 
     property var results: []
 
-    width: Math.min(560, targetScreen.width - 20)
-    height: Math.min(420, targetScreen.height - 20)
+    boxWidth: Math.min(560, targetScreen.width - 20)
+    boxHeight: Math.min(420, targetScreen.height - 20)
     title: "Hypocrisy Launcher"
     boxColor: Colors.bg
     borderColor: Colors.magenta

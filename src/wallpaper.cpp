@@ -1,5 +1,7 @@
 #include "wallpaper.h"
 
+#include "layershell.h"
+
 #include "theme.h"
 
 #include <QDir>
@@ -68,6 +70,9 @@ void drawImage(QPainter &painter, const QRect &monitor, const QImage &image)
 
 QString render(const QString &path, const RootPixmap::Layout &layout)
 {
+    // Not drawn on Wayland yet: only the colors follow it.
+    if (LayerShell::active())
+        return {};
     if (layout.size.isEmpty())
         return u"Cannot read the screen layout"_s;
     QImage picture;

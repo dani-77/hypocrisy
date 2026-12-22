@@ -1,5 +1,7 @@
 #include "session.h"
 
+#include "layershell.h"
+
 #include <QFile>
 #include <QTemporaryFile>
 
@@ -36,7 +38,7 @@ void Session::run(const QString &action)
     });
 
     if (action == "lock"_L1) {
-        process->start(u"amorphis"_s, {u"--backend"_s, u"x11"_s});
+        process->start(u"amorphis"_s, {u"--backend"_s, LayerShell::active() ? u"wayland"_s : u"x11"_s});
         return;
     }
     QFile script(u":/hypocrisy/scripts/session.sh"_s);

@@ -12,13 +12,25 @@ Window {
     property alias boxColor: box.color
     property bool activationPending: false
 
+    // Inside the screen. On X11 the window is the box; on Wayland it covers the
+    // screen, so that a click outside the box arrives here.
+    property real boxX: Math.round((targetScreen.width - boxWidth) / 2)
+    property real boxY: Math.round((targetScreen.height - boxHeight) / 2)
+    required property real boxWidth
+    required property real boxHeight
+
     signal opened
 
     screen: targetScreen
-    x: targetScreen.virtualX + Math.round((targetScreen.width - width) / 2)
-    y: targetScreen.virtualY + Math.round((targetScreen.height - height) / 2)
-    flags: Qt.Popup | Qt.X11BypassWindowManagerHint | Qt.FramelessWindowHint
+    x: targetScreen.virtualX + (LayerShell.active ? 0 : boxX)
+    y: targetScreen.virtualY + (LayerShell.active ? 0 : boxY)
+    width: LayerShell.active ? targetScreen.width : boxWidth
+    height: LayerShell.active ? targetScreen.height : boxHeight
+    flags: LayerShell.active ? Qt.FramelessWindowHint
+        : Qt.Popup | Qt.X11BypassWindowManagerHint | Qt.FramelessWindowHint
     color: "transparent"
+
+    Component.onCompleted: LayerShell.cover(menu)
 
     function openOn(output) {
         if (visible)
@@ -38,7 +50,8 @@ Window {
     }
 
     onFrameSwapped: {
-        if (!activationPending)
+        // On Wayland the compositor gives it the keyboard.
+        if (!activationPending || LayerShell.active)
             return;
         activationPending = false;
         // Let X11 process the first frame's window events before taking focus.
@@ -49,7 +62,8 @@ Window {
         if (!visible) {
             activationPending = false;
             activateAfterFrame.stop();
-            PopupGrab.release(menu);
+            if (!LayerShell.active)
+                PopupGrab.release(menu);
         }
     }
 
@@ -80,7 +94,10 @@ Window {
         id: box
 
         parent: menu.contentItem
-        anchors.fill: parent
+        x: LayerShell.active ? menu.boxX : 0
+        y: LayerShell.active ? menu.boxY : 0
+        width: menu.boxWidth
+        height: menu.boxHeight
         radius: Colors.windowRadius
         color: Colors.bgDark
         border.width: 2
