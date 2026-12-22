@@ -20,6 +20,8 @@ public:
     static bool active();
     // Along the top of the screen, with its space kept free.
     Q_INVOKABLE void panel(QWindow *window, int sideGap, int topGap);
+    // Behind everything, over the whole screen.
+    Q_INVOKABLE void background(QWindow *window);
     // Over the whole screen, taking the keyboard.
     Q_INVOKABLE void cover(QWindow *window);
     // At a position in the screen, over other windows. Can also move it later.

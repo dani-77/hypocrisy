@@ -25,6 +25,18 @@ void LayerShell::panel(QWindow *window, int sideGap, int topGap)
     layer->setKeyboardInteractivity(Layer::KeyboardInteractivityNone);
 }
 
+void LayerShell::background(QWindow *window)
+{
+    if (!active() || !window)
+        return;
+    Layer *layer = Layer::get(window);
+    layer->setScope(QStringLiteral("hypocrisy-wallpaper"));
+    layer->setLayer(Layer::LayerBackground);
+    layer->setAnchors({Layer::AnchorTop, Layer::AnchorBottom, Layer::AnchorLeft, Layer::AnchorRight});
+    layer->setExclusiveZone(-1);
+    layer->setKeyboardInteractivity(Layer::KeyboardInteractivityNone);
+}
+
 void LayerShell::cover(QWindow *window)
 {
     if (!active() || !window)

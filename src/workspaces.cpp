@@ -149,6 +149,7 @@ void Workspaces::refreshWayland()
         m_urgent << ExtWorkspaces::isUrgent(*workspace);
         ++m_count;
     }
+    m_windowCounts = m_wayland->windowCounts();
     emit changed();
 }
 

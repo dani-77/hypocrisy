@@ -3,6 +3,7 @@
 #include "ipc.h"
 #include "layershell.h"
 #include "trayitem.h"
+#include "wallpaperprovider.h"
 
 #include <QCommandLineParser>
 #include <QGuiApplication>
@@ -62,6 +63,7 @@ int main(int argc, char **argv)
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("icon"), new IconProvider);
     engine.addImageProvider(QStringLiteral("tray"), new TrayIconProvider);
+    engine.addImageProvider(QStringLiteral("wallpaper"), new WallpaperProvider);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("Hypocrisy", "Shell");

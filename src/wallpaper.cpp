@@ -1,8 +1,8 @@
 #include "wallpaper.h"
 
 #include "layershell.h"
-
 #include "theme.h"
+#include "wallpaperprovider.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -15,6 +15,7 @@
 #include <QSaveFile>
 #include <QScreen>
 #include <QStandardPaths>
+#include <QUrl>
 #include <QtConcurrentRun>
 
 using namespace Qt::StringLiterals;
@@ -68,21 +69,20 @@ void drawImage(QPainter &painter, const QRect &monitor, const QImage &image)
     painter.drawImage(monitor.topLeft(), scaled);
 }
 
-QString render(const QString &path, const RootPixmap::Layout &layout)
+// Returns an error message, empty on success.
+QString read(const QString &path, QImage &picture)
 {
-    // Not drawn on Wayland yet: only the colors follow it.
-    if (LayerShell::active())
+    if (path.isEmpty())
         return {};
-    if (layout.size.isEmpty())
-        return u"Cannot read the screen layout"_s;
-    QImage picture;
-    if (!path.isEmpty()) {
-        QImageReader reader(path);
-        reader.setAutoTransform(true);
-        if (!reader.read(&picture))
-            return u"Cannot read %1: %2"_s.arg(path, reader.errorString());
-    }
+    QImageReader reader(path);
+    reader.setAutoTransform(true);
+    if (reader.read(&picture))
+        return {};
+    return u"Cannot read %1: %2"_s.arg(path, reader.errorString());
+}
 
+QImage paint(const QImage &picture, const RootPixmap::Layout &layout)
+{
     QImage canvas(layout.size, QImage::Format_RGB32);
     canvas.fill(QColor(0x1a, 0x1b, 0x26));
     QPainter painter(&canvas);
@@ -94,9 +94,28 @@ QString render(const QString &path, const RootPixmap::Layout &layout)
         else
             drawImage(painter, monitor, picture);
     }
-    painter.end();
-    return RootPixmap::set(canvas);
+    return canvas;
 }
+
+QString render(const QString &path, const RootPixmap::Layout &layout)
+{
+    QImage picture;
+    // On Wayland this only finds out whether it can be shown.
+    if (!LayerShell::active() && layout.size.isEmpty())
+        return u"Cannot read the screen layout"_s;
+    if (const QString error = read(path, picture); !error.isEmpty() || LayerShell::active())
+        return error;
+    return RootPixmap::set(paint(picture, layout));
+}
+}
+
+QImage WallpaperProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize)
+{
+    QImage picture;
+    if (requestedSize.isEmpty() || !read(QUrl::fromPercentEncoding(id.toUtf8()), picture).isEmpty())
+        return {};
+    *size = requestedSize;
+    return paint(picture, {requestedSize, {QRect(QPoint(), requestedSize)}});
 }
 
 Wallpaper::Wallpaper(QObject *parent) : QObject(parent)
@@ -213,6 +232,7 @@ void Wallpaper::drawn(const QString &path, const QString &error)
     if (!error.isEmpty()) {
         qWarning("%s", qPrintable(error));
         setMessage(error);
+        setReady();
         return;
     }
     if (path != m_currentPath) {
@@ -224,10 +244,19 @@ void Wallpaper::drawn(const QString &path, const QString &error)
     } else if (path.isEmpty() && m_message.isEmpty() && QFileInfo::exists(statePath())) {
         setMessage(writeFile(statePath(), "\n"));
     }
+    setReady();
     // A monitor changed while this was being drawn.
     if (RootPixmap::layout() != m_layout)
         m_layoutTimer.start();
     generatePalette();
+}
+
+void Wallpaper::setReady()
+{
+    if (m_ready)
+        return;
+    m_ready = true;
+    emit readyChanged();
 }
 
 void Wallpaper::generatePalette()

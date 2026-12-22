@@ -2,6 +2,12 @@
 
 #include "ext-workspace-v1-client-protocol.h"
 
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QHash>
+#include <QStandardPaths>
+
 #include <algorithm>
 #include <cstring>
 
@@ -14,7 +20,7 @@ struct ExtWorkspacesEvents {
     static ExtWorkspaces *self(void *data) { return static_cast<ExtWorkspaces *>(data); }
 
     static constexpr ext_workspace_handle_v1_listener handle = {
-        .id = [](void *, ext_workspace_handle_v1 *, const char *) {},
+        .id = [](void *data, ext_workspace_handle_v1 *, const char *id) { workspace(data)->id = QString::fromUtf8(id); },
         .name = [](void *data, ext_workspace_handle_v1 *, const char *name) {
             workspace(data)->name = QString::fromUtf8(name);
         },
@@ -69,6 +75,10 @@ ExtWorkspaces::ExtWorkspaces(wl_display *display, QObject *parent) : QObject(par
     m_registry = wl_display_get_registry(display);
     wl_registry_add_listener(m_registry, &ExtWorkspacesEvents::registry, this);
     wl_display_flush(display);
+    connect(&m_watcher, &QFileSystemWatcher::fileChanged, this, [this] {
+        readWindowCounts();
+        emit changed();
+    });
 }
 
 ExtWorkspaces::~ExtWorkspaces()
@@ -107,7 +117,29 @@ void ExtWorkspaces::apply()
         return std::lexicographical_compare(a->coordinates.begin(), a->coordinates.end(),
                                             b->coordinates.begin(), b->coordinates.end());
     });
+    readWindowCounts();
     emit changed();
+}
+
+void ExtWorkspaces::readWindowCounts()
+{
+    m_windowCounts.clear();
+    const QString path = QDir(QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation))
+        .filePath(QStringLiteral("d77-workspaces-") + QFileInfo(qEnvironmentVariable("WAYLAND_DISPLAY")).fileName());
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        return;
+    // It is replaced rather than rewritten, which ends the watch.
+    if (!m_watcher.files().contains(path))
+        m_watcher.addPath(path);
+    QHash<QString, int> counts;
+    for (const QString &line : QString::fromUtf8(file.readAll()).split(u'\n')) {
+        const qsizetype space = line.lastIndexOf(u' ');
+        if (space > 0)
+            counts.insert(line.left(space), QStringView(line).sliced(space + 1).toInt());
+    }
+    for (const Workspace *workspace : m_visible)
+        m_windowCounts << counts.value(workspace->id, 0);
 }
 
 void ExtWorkspaces::activate(int index)

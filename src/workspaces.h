@@ -11,7 +11,7 @@
 class ExtWorkspaces;
 
 // Virtual desktops: on X11, as the window manager publishes them on the root
-// window. On Wayland, from ExtWorkspaces, which does not count the windows.
+// window. On Wayland, from ExtWorkspaces.
 class Workspaces : public QObject, public QAbstractNativeEventFilter
 {
     Q_OBJECT

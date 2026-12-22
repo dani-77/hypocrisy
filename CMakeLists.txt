@@ -8,7 +8,7 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
-find_package(Qt6 6.7 REQUIRED COMPONENTS Concurrent Core DBus Gui Network Qml Quick)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Concurrent Core DBus Gui Network Qml Quick)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(XCB REQUIRED IMPORTED_TARGET xcb xcb-randr xcb-xfixes)
 # Wayland
@@ -18,7 +18,7 @@ pkg_get_variable(WAYLAND_PROTOCOLS wayland-protocols pkgdatadir)
 pkg_get_variable(WAYLAND_SCANNER wayland-scanner wayland_scanner)
 include(GNUInstallDirs)
 
-qt_standard_project_setup(REQUIRES 6.7)
+qt_standard_project_setup(REQUIRES 6.8)
 
 qt_add_executable(hypocrisy src/main.cpp)
 
@@ -35,6 +35,7 @@ target_sources(hypocrisy PRIVATE ${EXT_WORKSPACE_HEADER} ${EXT_WORKSPACE_CODE})
 
 set_source_files_properties(qml/Colors.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set(QML_FILES
+    qml/Background.qml
     qml/Bar.qml
     qml/Colors.qml
     qml/Dashboard.qml
@@ -84,6 +85,7 @@ qt_add_qml_module(hypocrisy
         src/trayitem.cpp src/trayitem.h
         src/volume.cpp src/volume.h
         src/wallpaper.cpp src/wallpaper.h
+        src/wallpaperprovider.h
         src/weather.cpp src/weather.h
         src/workspaces.cpp src/workspaces.h
 )

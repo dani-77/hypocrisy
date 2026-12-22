@@ -22,15 +22,34 @@ Item {
         onTriggered: shell.updateClock()
     }
 
-    Launcher { id: launcher }
-    SessionMenu { id: sessionMenu }
-    WallpaperPicker { id: wallpaperPicker }
+    // One at a time: a command can open a menu while another is open.
+    function closeOthers(opened) {
+        for (const menu of [launcher, sessionMenu, wallpaperPicker, musicPicker, trayMenu, dashboard]) {
+            if (menu !== opened)
+                menu.hide();
+        }
+    }
+
+    Launcher { id: launcher; onOpened: shell.closeOthers(launcher) }
+    SessionMenu { id: sessionMenu; onOpened: shell.closeOthers(sessionMenu) }
+    WallpaperPicker { id: wallpaperPicker; onOpened: shell.closeOthers(wallpaperPicker) }
     Osd { id: osd }
-    MusicPicker { id: musicPicker }
-    TrayMenu { id: trayMenu }
+    MusicPicker { id: musicPicker; onOpened: shell.closeOthers(musicPicker) }
+    TrayMenu { id: trayMenu; onOpened: shell.closeOthers(trayMenu) }
     Dashboard {
         id: dashboard
+        onOpened: shell.closeOthers(dashboard)
         onMusicPickerRequested: screen => musicPicker.openOn(screen)
+    }
+
+    Instantiator {
+        model: LayerShell.active ? Application.screens : []
+
+        delegate: Background {
+            required property var modelData
+
+            screen: modelData
+        }
     }
 
     Instantiator {

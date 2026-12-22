@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QFileSystemWatcher>
 #include <QList>
 #include <QObject>
 #include <QString>
@@ -21,6 +22,7 @@ class ExtWorkspaces : public QObject
 public:
     struct Workspace {
         ext_workspace_handle_v1 *handle = nullptr;
+        QString id;
         QString name;
         QList<quint32> coordinates;
         quint32 state = 0;
@@ -35,6 +37,10 @@ public:
     static bool isActive(const Workspace &workspace);
     static bool isUrgent(const Workspace &workspace);
     void activate(int index);
+    // Windows in each of the visible ones, or empty if the compositor does not
+    // say. The protocol has no such thing: wasp, spitfire and Whiplash write
+    // lines of "ID COUNT" to a file.
+    QList<int> windowCounts() const { return m_windowCounts; }
 
 signals:
     void changed();
@@ -42,10 +48,13 @@ signals:
 private:
     friend struct ExtWorkspacesEvents;
     void apply();
+    void readWindowCounts();
 
     wl_display *m_display;
     wl_registry *m_registry = nullptr;
     ext_workspace_manager_v1 *m_manager = nullptr;
     std::vector<std::unique_ptr<Workspace>> m_workspaces;
     std::vector<const Workspace *> m_visible;
+    QList<int> m_windowCounts;
+    QFileSystemWatcher m_watcher;
 };

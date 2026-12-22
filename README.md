@@ -2,7 +2,7 @@
 
 # Hypocrisy
 
-A desktop shell for Xorg and [wmd77](https://github.com/d77void/wmd77), in pure
+A desktop shell for Xorg, Wayland (experimental) and [wmd77](https://github.com/d77void/wmd77), in pure
 Qt 6: one executable, with its QML built in. It takes its looks from
 [ATG](https://github.com/d77void/ATG), without Quickshell.
 
@@ -21,8 +21,10 @@ Work in progress. So far:
 
 ## Requirements
 
-- Qt 6.7 or newer (`qt6-base`, `qt6-declarative`, and `qt6-svg` for the icons)
+- Qt 6.8 or newer (`qt6-base`, `qt6-declarative`, and `qt6-svg` for the icons)
   and libxcb
+- For Wayland: layer-shell-qt and libwayland, needed to build it too, with
+  wayland-scanner and wayland-protocols
 - UPower and NetworkManager, for the battery and the network
 - cmus for the music, and `ffprobe` to read the tags of the albums. With tmux
   or screen, cmus starts in a session named `cmus`; otherwise it runs hidden
@@ -106,10 +108,19 @@ arg = "hypocrisy volume up"
 In the X11 session of [Whiplash](https://github.com/dani-77/whiplash), the bar
 reserves its own space on each monitor.
 
+In its Wayland session there is nothing to set up either.
+
+## Wayland
+
+Experimental. With `WAYLAND_DISPLAY` set, Hypocrisy runs on Wayland. The
+compositor needs `wlr-layer-shell`, and `ext-workspace-v1` for the workspaces.
+Tried with Whiplash, [wasp](https://github.com/dani-77/wasp) and
+[spitfire](https://github.com/dani-77/spitfire).
+
 ## Compositor
 
 The bar and the menus have rounded corners while a compositor such as picom is
-running, and square ones otherwise. They change as soon as it starts or stops.
+running, or on Wayland, and square ones otherwise. They change as soon as it starts or stops.
 
 ## Tray
 
