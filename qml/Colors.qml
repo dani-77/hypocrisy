@@ -14,6 +14,7 @@ QtObject {
     readonly property color fgDark: pick("fgDark", "#a9b1d6")
     readonly property color muted: pick("muted", "#444b6a")
     readonly property color blue: pick("blue", "#7aa2f7")
+    readonly property color cyanAccent: pick("cyanAccent", "#0db9d7")
     readonly property color magenta: pick("magenta", "#bb9af7")
     readonly property color red: pick("red", "#f7768e")
     readonly property color green: pick("green", "#9ece6a")

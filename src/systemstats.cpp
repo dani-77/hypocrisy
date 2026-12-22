@@ -1,16 +1,49 @@
 #include "systemstats.h"
 
+#include <QDir>
 #include <QFile>
+#include <QStorageInfo>
 
 #include <algorithm>
+#include <cmath>
 
+using namespace Qt::StringLiterals;
 using namespace std::chrono_literals;
+
+namespace {
+QByteArray readLine(const QString &path)
+{
+    QFile file(path);
+    return file.open(QIODevice::ReadOnly) ? file.readLine().trimmed() : QByteArray();
+}
+
+// The sensor for the whole CPU package, or the first thermal zone.
+QString findTemperatureFile()
+{
+    const QDir hwmon(u"/sys/class/hwmon"_s);
+    for (const QString &chip : hwmon.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+        const QDir directory(hwmon.filePath(chip));
+        for (const QString &label : directory.entryList({u"temp*_label"_s}, QDir::Files)) {
+            const QByteArray name = readLine(directory.filePath(label));
+            if (name == "Package id 0" || name == "Tctl" || name == "Tdie")
+                return directory.filePath(label.chopped(5) + "input"_L1);
+        }
+    }
+    const QDir thermal(u"/sys/class/thermal"_s);
+    for (const QString &zone : thermal.entryList({u"thermal_zone*"_s}, QDir::Dirs)) {
+        if (readLine(thermal.filePath(zone + "/type"_L1)) == "x86_pkg_temp")
+            return thermal.filePath(zone + "/temp"_L1);
+    }
+    return thermal.filePath(u"thermal_zone0/temp"_s);
+}
+}
 
 SystemStats::SystemStats(QObject *parent) : QObject(parent)
 {
     connect(&m_timer, &QTimer::timeout, this, &SystemStats::sample);
     m_timer.start(2s);
     sample();
+    m_temperatureFile = findTemperatureFile();
 }
 
 void SystemStats::sample()
@@ -68,4 +101,18 @@ void SystemStats::sampleMemory()
         m_memory = memory;
         emit memoryChanged();
     }
+}
+
+void SystemStats::refreshDetails()
+{
+    bool ok = false;
+    const int millidegrees = readLine(m_temperatureFile).toInt(&ok);
+    m_temperature = ok ? qRound(millidegrees / 1000.0) : -1;
+
+    const QStorageInfo root = QStorageInfo::root();
+    const double used = double(root.bytesTotal() - root.bytesFree());
+    // Rounded up, and without the space reserved for root.
+    const double usable = used + double(root.bytesAvailable());
+    m_disk = usable > 0 ? int(std::ceil(100 * used / usable)) : -1;
+    emit detailsChanged();
 }

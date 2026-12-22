@@ -23,6 +23,9 @@ struct Command {
 
 constexpr Command Commands[] = {
     {"launcher", "open"},    {"launcher", "close"},  {"launcher", "toggle"},
+    {"dashboard", "open"},   {"dashboard", "close"}, {"dashboard", "toggle"},
+    {"music", "open"},       {"music", "close"},     {"music", "toggle"},
+    {"music", "play-pause"}, {"music", "next"},      {"music", "previous"},
     {"session", "open"},     {"session", "close"},   {"session", "toggle"},
     {"volume", "up"},        {"volume", "down"},     {"volume", "mute"},  {"volume", "show"},
     {"brightness", "up"},    {"brightness", "down"}, {"brightness", "show"},

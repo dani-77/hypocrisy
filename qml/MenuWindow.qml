@@ -8,6 +8,7 @@ Window {
     property var targetScreen: Application.screens[0]
     default property alias content: box.data
     property alias borderColor: box.border.color
+    property alias borderWidth: box.border.width
     property alias boxColor: box.color
     property bool activationPending: false
 

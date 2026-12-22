@@ -1,5 +1,7 @@
 #include "applications.h"
 
+#include "textfold.h"
+
 #include <QDir>
 #include <QDirIterator>
 #include <QProcess>
@@ -12,17 +14,6 @@ using namespace Qt::StringLiterals;
 using namespace std::chrono_literals;
 
 namespace {
-// Lower case and without accents, so "aplicacoes" finds "Aplicações".
-QString fold(const QString &text)
-{
-    QString result;
-    for (const QChar c : text.normalized(QString::NormalizationForm_D)) {
-        if (c.category() != QChar::Mark_NonSpacing)
-            result += c;
-    }
-    return result.toLower();
-}
-
 // 0 is the best match, -1 is none.
 int rank(const DesktopEntry &entry, const QString &query)
 {

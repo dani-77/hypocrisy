@@ -7,6 +7,8 @@ Window {
     required property string clockText
     property bool launcherOpen: false
     property bool sessionOpen: false
+    // Any menu, on this screen. Tooltips would cover it.
+    property bool popupOpen: false
 
     signal launcherRequested
     signal sessionRequested
@@ -83,7 +85,7 @@ Window {
             anchors.left: workspaceDivider.right
             anchors.leftMargin: bar.gap
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(0, clockLabel.x - x - bar.gap)
+            width: Math.max(0, centerRow.x - x - bar.gap)
             height: 26
             clip: true
             contentWidth: workspaceRow.width
@@ -140,11 +142,23 @@ Window {
             }
         }
 
-        Label {
-            id: clockLabel
+        Row {
+            id: centerRow
 
             anchors.horizontalCenter: parent.horizontalCenter
-            text: bar.clockText
+            height: parent.height
+            spacing: bar.gap * 2
+
+            Label {
+                id: weatherLabel
+
+                visible: bar.width >= 460 && Weather.summary !== ""
+                text: Weather.summary
+
+                HoverHandler { id: weatherHover }
+            }
+
+            Label { text: bar.clockText }
         }
 
         Rectangle {
@@ -284,7 +298,7 @@ Window {
 
     Tooltip {
         anchorCenter: metrics.x + batteryLabel.x + batteryLabel.width / 2
-        visible: batteryHover.hovered && !bar.launcherOpen && !bar.sessionOpen
+        visible: batteryHover.hovered && !bar.popupOpen
         text: {
             const left = Battery.remaining > 0 ? bar.duration(Battery.remaining) : "";
             switch (Battery.state) {
@@ -297,6 +311,12 @@ Window {
             default: return "Unknown state";
             }
         }
+    }
+
+    Tooltip {
+        anchorCenter: centerRow.x + weatherLabel.x + weatherLabel.width / 2
+        visible: weatherHover.hovered && !bar.popupOpen
+        text: Weather.place + "  " + Weather.summary
     }
 
     component Tooltip: Window {

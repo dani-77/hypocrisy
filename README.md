@@ -10,6 +10,9 @@ Work in progress. So far:
   memory, volume, network, battery and the session menu. Click the volume to mute it, or drag it up or down to
   change it, and click the network to open `nmtui`;
 - an application launcher;
+- a dashboard with the system, the weather, the music, the network and the
+  session;
+- a music picker that plays albums in cmus;
 - a session menu: lock, suspend, restart, shut down and log out;
 - a volume and brightness overlay;
 - the wallpaper, with a picker and colors to match, or a backdrop without one.
@@ -19,6 +22,9 @@ Work in progress. So far:
 - Qt 6.7 or newer (`qt6-base`, `qt6-declarative`, and `qt6-svg` for the icons)
   and libxcb
 - UPower and NetworkManager, for the battery and the network
+- cmus for the music, and `ffprobe` to read the tags of the albums. With tmux
+  or screen, cmus starts in a session named `cmus`; otherwise it runs hidden
+  until the X session ends
 - `pactl`, for the volume
 - [Amorphis](https://github.com/dani-77/amorphis), to lock the screen
 - JetBrainsMono Nerd Font, for the icons
@@ -48,6 +54,10 @@ Environment variables, set before the shell starts:
   first of `st`, `alacritty`, `kitty`, `xfce4-terminal`, `terminator`,
   `wezterm` and `xterm`.
 - `HYPOCRISY_ICON_THEME`: the icon theme. Without it, the one set for GTK 3.
+- `HYPOCRISY_MUSIC_DIR`: where the music is. Without it, the XDG music
+  directory. Albums in the library of cmus are always listed.
+- `HYPOCRISY_WEATHER_LOCATION`: the place for the weather. Without it, wttr.in
+  guesses it from the IP address.
 - `HYPOCRISY_WALLPAPER_DIR`: where the wallpapers are. Without it,
   `~/Wallpaper`.
 

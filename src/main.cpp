@@ -1,3 +1,4 @@
+#include "cmushost.h"
 #include "iconprovider.h"
 #include "ipc.h"
 
@@ -6,11 +7,16 @@
 #include <QQmlApplicationEngine>
 
 #include <cstdio>
+#include <cstring>
 
 int main(int argc, char **argv)
 {
     QCoreApplication::setApplicationName(QStringLiteral("hypocrisy"));
     QCoreApplication::setApplicationVersion(QStringLiteral(HYPOCRISY_VERSION));
+
+    // Internal: how Cmus::start() runs cmus without a terminal.
+    if (argc == 2 && std::strcmp(argv[1], "--host-cmus") == 0)
+        return hostCmus();
 
     // Commands do not need the GUI, so key bindings answer quickly.
     if (argc > 1 && argv[1][0] != '-') {

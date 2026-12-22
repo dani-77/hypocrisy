@@ -21,8 +21,10 @@ set_source_files_properties(qml/Colors.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE
 set(QML_FILES
     qml/Bar.qml
     qml/Colors.qml
+    qml/Dashboard.qml
     qml/Launcher.qml
     qml/MenuWindow.qml
+    qml/MusicPicker.qml
     qml/Osd.qml
     qml/SessionMenu.qml
     qml/Shell.qml
@@ -38,9 +40,12 @@ qt_add_qml_module(hypocrisy
     VERSION 1.0
     QML_FILES ${QML_FILES}
     SOURCES
+        src/albums.cpp src/albums.h
         src/applications.cpp src/applications.h
         src/battery.cpp src/battery.h
         src/brightness.cpp src/brightness.h
+        src/cmus.cpp src/cmus.h
+        src/cmushost.cpp src/cmushost.h
         src/dbusproperties.cpp src/dbusproperties.h
         src/desktopentry.cpp src/desktopentry.h
         src/iconprovider.cpp src/iconprovider.h
@@ -50,9 +55,11 @@ qt_add_qml_module(hypocrisy
         src/rootpixmap.cpp src/rootpixmap.h
         src/session.cpp src/session.h
         src/systemstats.cpp src/systemstats.h
+        src/textfold.h
         src/theme.cpp src/theme.h
         src/volume.cpp src/volume.h
         src/wallpaper.cpp src/wallpaper.h
+        src/weather.cpp src/weather.h
         src/workspaces.cpp src/workspaces.h
 )
 

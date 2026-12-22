@@ -26,6 +26,11 @@ Item {
     SessionMenu { id: sessionMenu }
     WallpaperPicker { id: wallpaperPicker }
     Osd { id: osd }
+    MusicPicker { id: musicPicker }
+    Dashboard {
+        id: dashboard
+        onMusicPickerRequested: screen => musicPicker.openOn(screen)
+    }
 
     Instantiator {
         model: Application.screens
@@ -39,6 +44,8 @@ Item {
             clockText: shell.clockText
             launcherOpen: launcher.visible && launcher.targetScreen === modelData
             sessionOpen: sessionMenu.visible && sessionMenu.targetScreen === modelData
+            popupOpen: [launcher, sessionMenu, dashboard, musicPicker]
+                .some(menu => menu.visible && menu.targetScreen === modelData)
             onLauncherRequested: launcher.toggleOn(modelData)
             onSessionRequested: sessionMenu.toggleOn(modelData)
             onVolumeChanged: osd.present("volume")
@@ -53,6 +60,17 @@ Item {
             switch (target) {
             case "launcher":
                 shell.control(launcher, action);
+                break;
+            case "dashboard":
+                shell.control(dashboard, action);
+                break;
+            case "music":
+                switch (action) {
+                case "play-pause": Cmus.togglePlay(); break;
+                case "next": Cmus.next(); break;
+                case "previous": Cmus.previous(); break;
+                default: shell.control(musicPicker, action);
+                }
                 break;
             case "session":
                 shell.control(sessionMenu, action);
