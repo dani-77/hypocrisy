@@ -27,6 +27,7 @@ Item {
     WallpaperPicker { id: wallpaperPicker }
     Osd { id: osd }
     MusicPicker { id: musicPicker }
+    TrayMenu { id: trayMenu }
     Dashboard {
         id: dashboard
         onMusicPickerRequested: screen => musicPicker.openOn(screen)
@@ -44,10 +45,11 @@ Item {
             clockText: shell.clockText
             launcherOpen: launcher.visible && launcher.targetScreen === modelData
             sessionOpen: sessionMenu.visible && sessionMenu.targetScreen === modelData
-            popupOpen: [launcher, sessionMenu, dashboard, musicPicker]
+            popupOpen: [launcher, sessionMenu, dashboard, musicPicker, trayMenu]
                 .some(menu => menu.visible && menu.targetScreen === modelData)
             onLauncherRequested: launcher.toggleOn(modelData)
             onSessionRequested: sessionMenu.toggleOn(modelData)
+            onTrayMenuRequested: (item, center) => trayMenu.openFor(item, modelData, center + x - modelData.virtualX)
             onVolumeChanged: osd.present("volume")
         }
     }

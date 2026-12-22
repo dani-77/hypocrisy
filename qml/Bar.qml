@@ -13,6 +13,7 @@ Window {
     signal launcherRequested
     signal sessionRequested
     signal volumeChanged
+    signal trayMenuRequested(var item, real center)
 
     readonly property int gap: 10
     readonly property int topGap: 8
@@ -147,7 +148,8 @@ Window {
         Row {
             id: centerRow
 
-            anchors.horizontalCenter: parent.horizontalCenter
+            // In the middle, unless the tray needs the room.
+            x: Math.min((parent.width - width) / 2, metrics.x - width - bar.gap * 2)
             height: parent.height
             spacing: bar.gap * 2
 
@@ -209,6 +211,13 @@ Window {
             anchors.rightMargin: bar.gap
             height: parent.height
             spacing: bar.compact ? 12 : 26
+
+            Tray {
+                id: tray
+
+                height: parent.height
+                onMenuRequested: (item, center) => bar.trayMenuRequested(item, center)
+            }
 
             Label {
                 visible: bar.width >= 700 && SystemStats.cpu >= 0
@@ -319,6 +328,12 @@ Window {
         anchorCenter: centerRow.x + weatherLabel.x + weatherLabel.width / 2
         visible: weatherHover.hovered && !bar.popupOpen
         text: Weather.place + "  " + Weather.summary
+    }
+
+    Tooltip {
+        anchorCenter: metrics.x + tray.x + (tray.hoveredIcon ? tray.hoveredIcon.x + tray.hoveredIcon.width / 2 : 0)
+        visible: tray.hoveredIcon !== null && text !== "" && !bar.popupOpen
+        text: tray.hoveredIcon?.title ?? ""
     }
 
     component Tooltip: Window {

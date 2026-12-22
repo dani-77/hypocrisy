@@ -17,6 +17,8 @@ public:
 
     // Follow another object. An empty path or "/" follows none.
     void setPath(const QString &path);
+    // For objects that do not send PropertiesChanged.
+    void refresh() { fetch(); }
 
     // Empty while the object or its service is not there.
     const QVariantMap &values() const { return m_values; }

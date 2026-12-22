@@ -28,6 +28,8 @@ set(QML_FILES
     qml/Osd.qml
     qml/SessionMenu.qml
     qml/Shell.qml
+    qml/Tray.qml
+    qml/TrayMenu.qml
     qml/WallpaperPicker.qml
 )
 foreach(file ${QML_FILES})
@@ -46,6 +48,7 @@ qt_add_qml_module(hypocrisy
         src/brightness.cpp src/brightness.h
         src/cmus.cpp src/cmus.h
         src/cmushost.cpp src/cmushost.h
+        src/dbusmenu.cpp src/dbusmenu.h
         src/dbusproperties.cpp src/dbusproperties.h
         src/desktopentry.cpp src/desktopentry.h
         src/iconprovider.cpp src/iconprovider.h
@@ -55,8 +58,10 @@ qt_add_qml_module(hypocrisy
         src/rootpixmap.cpp src/rootpixmap.h
         src/session.cpp src/session.h
         src/systemstats.cpp src/systemstats.h
+        src/systemtray.cpp src/systemtray.h
         src/textfold.h
         src/theme.cpp src/theme.h
+        src/trayitem.cpp src/trayitem.h
         src/volume.cpp src/volume.h
         src/wallpaper.cpp src/wallpaper.h
         src/weather.cpp src/weather.h

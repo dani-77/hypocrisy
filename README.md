@@ -9,7 +9,7 @@ Qt 6: one executable, with its QML built in. It takes its looks from
 Work in progress. So far:
 
 - a bar on each monitor, with the launcher, the workspaces, the clock, CPU,
-  memory, volume, network, battery and the session menu. Click the volume to mute it, or drag it up or down to
+  memory, volume, network, battery, tray and the session menu. Click the volume to mute it, or drag it up or down to
   change it, and click the network to open `nmtui`;
 - an application launcher;
 - a dashboard with the system, the weather, the music, the network and the
@@ -100,6 +100,15 @@ arg = "hypocrisy volume up"
 ```
 
 `hypocrisy --help` lists them all.
+
+## Tray
+
+Programs with a StatusNotifier icon appear left of the CPU. Left click activates
+the program, middle click runs its secondary action, right click opens its menu
+and the wheel is passed on. Old XEmbed icons are not supported.
+
+Many programs only look for a tray when they start, so start them after
+Hypocrisy.
 
 ## Wallpaper
 

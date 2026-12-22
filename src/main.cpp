@@ -1,6 +1,7 @@
 #include "cmushost.h"
 #include "iconprovider.h"
 #include "ipc.h"
+#include "trayitem.h"
 
 #include <QCommandLineParser>
 #include <QGuiApplication>
@@ -59,6 +60,7 @@ int main(int argc, char **argv)
     app.setWindowIcon(icon);
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("icon"), new IconProvider);
+    engine.addImageProvider(QStringLiteral("tray"), new TrayIconProvider);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("Hypocrisy", "Shell");
