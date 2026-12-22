@@ -8,17 +8,25 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Qml Quick)
+find_package(Qt6 6.7 REQUIRED COMPONENTS Concurrent Core Gui Network Qml Quick)
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(XCB REQUIRED IMPORTED_TARGET xcb)
+pkg_check_modules(XCB REQUIRED IMPORTED_TARGET xcb xcb-randr)
 include(GNUInstallDirs)
 
-qt_standard_project_setup(REQUIRES 6.5)
+qt_standard_project_setup(REQUIRES 6.7)
 
 qt_add_executable(hypocrisy src/main.cpp)
 
 set_source_files_properties(qml/Colors.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
-set(QML_FILES qml/Bar.qml qml/Colors.qml qml/Shell.qml)
+set(QML_FILES
+    qml/Bar.qml
+    qml/Colors.qml
+    qml/MenuWindow.qml
+    qml/Osd.qml
+    qml/SessionMenu.qml
+    qml/Shell.qml
+    qml/WallpaperPicker.qml
+)
 foreach(file ${QML_FILES})
     get_filename_component(name ${file} NAME)
     set_source_files_properties(${file} PROPERTIES QT_RESOURCE_ALIAS ${name})
@@ -29,14 +37,30 @@ qt_add_qml_module(hypocrisy
     VERSION 1.0
     QML_FILES ${QML_FILES}
     SOURCES
+        src/brightness.cpp src/brightness.h
+        src/ipc.cpp src/ipc.h
+        src/popupgrab.h
+        src/rootpixmap.cpp src/rootpixmap.h
+        src/session.cpp src/session.h
         src/systemstats.cpp src/systemstats.h
+        src/theme.cpp src/theme.h
         src/volume.cpp src/volume.h
+        src/wallpaper.cpp src/wallpaper.h
         src/workspaces.cpp src/workspaces.h
+)
+
+qt_add_resources(hypocrisy data
+    PREFIX /hypocrisy
+    FILES
+        assets/d77-logo.png
+        assets/d77-palette.json
+        assets/matugen.toml
+        scripts/session.sh
 )
 
 target_include_directories(hypocrisy PRIVATE src)
 target_compile_definitions(hypocrisy PRIVATE HYPOCRISY_VERSION="${PROJECT_VERSION}")
 target_compile_options(hypocrisy PRIVATE -Wall -Wextra)
-target_link_libraries(hypocrisy PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick PkgConfig::XCB)
+target_link_libraries(hypocrisy PRIVATE Qt6::Concurrent Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick PkgConfig::XCB)
 
 install(TARGETS hypocrisy RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

@@ -31,10 +31,15 @@ signals:
 private:
     void subscribe();
     void read();
+    void write();
     void update(int level, bool muted);
 
     QProcess m_events;
     QProcess m_reader;
+    QProcess m_writer;
+    // Changes to send when the writer is free. Only the last volume counts.
+    int m_pendingLevel = -1;
+    bool m_pendingMute = false;
     QTimer m_refresh;
     QTimer m_retry;
     int m_level = -1;

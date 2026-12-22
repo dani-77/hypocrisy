@@ -1,3 +1,5 @@
+#include "ipc.h"
+
 #include <QCommandLineParser>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -6,23 +8,35 @@
 
 int main(int argc, char **argv)
 {
+    QCoreApplication::setApplicationName(QStringLiteral("hypocrisy"));
+    QCoreApplication::setApplicationVersion(QStringLiteral(HYPOCRISY_VERSION));
+
+    // Commands do not need the GUI, so key bindings answer quickly.
+    if (argc > 1 && argv[1][0] != '-') {
+        QCoreApplication app(argc, argv);
+        return Ipc::send(app.arguments().sliced(1));
+    }
+
     if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
         qputenv("QT_QPA_PLATFORM", "xcb");
-
     QGuiApplication app(argc, argv);
-    app.setApplicationName(QStringLiteral("hypocrisy"));
-    app.setApplicationVersion(QStringLiteral(HYPOCRISY_VERSION));
     // Unplugging a monitor closes its bar.
     app.setQuitOnLastWindowClosed(false);
 
     QCommandLineParser parser;
-    parser.setApplicationDescription(QStringLiteral("Desktop shell for Xorg and wmd77"));
+    parser.setApplicationDescription(QStringLiteral("Desktop shell for Xorg and wmd77\n\n") + Ipc::usage());
     parser.addHelpOption();
     parser.addVersionOption();
     parser.process(app);
 
     if (app.platformName() != QLatin1String("xcb")) {
         std::fputs("hypocrisy: an X11 session is required\n", stderr);
+        return 1;
+    }
+
+    Ipc ipc(nullptr);
+    if (!ipc.listen()) {
+        std::fputs("hypocrisy: already running on this display\n", stderr);
         return 1;
     }
 

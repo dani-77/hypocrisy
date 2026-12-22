@@ -54,8 +54,14 @@ Volume::Volume(QObject *parent) : QObject(parent)
     });
 
     connect(&m_reader, &QProcess::finished, this, [this](int code) {
+        const QByteArray data = m_reader.readAllStandardOutput();
+        // Older than the change being made.
+        if (m_writer.state() != QProcess::NotRunning) {
+            m_refresh.start();
+            return;
+        }
         static const QRegularExpression levelPattern(QStringLiteral("(\\d+)%"));
-        const QString output = QString::fromUtf8(m_reader.readAllStandardOutput());
+        const QString output = QString::fromUtf8(data);
         const QRegularExpressionMatch match = levelPattern.match(output);
         if (code == 0 && match.hasMatch())
             update(match.captured(1).toInt(), output.contains(QLatin1String("Mute: yes")));
@@ -63,12 +69,18 @@ Volume::Volume(QObject *parent) : QObject(parent)
             update(-1, false);
     });
 
+    m_writer.setStandardOutputFile(QProcess::nullDevice());
+    connect(&m_writer, &QProcess::finished, this, [this] {
+        m_refresh.start();
+        QMetaObject::invokeMethod(this, &Volume::write, Qt::QueuedConnection);
+    });
+
     subscribe();
 }
 
 Volume::~Volume()
 {
-    for (QProcess *process : {&m_events, &m_reader}) {
+    for (QProcess *process : {&m_events, &m_reader, &m_writer}) {
         process->disconnect(this);
         process->terminate();
         process->waitForFinished(500);
@@ -110,15 +122,33 @@ void Volume::adjust(int percent)
     const int target = std::clamp(m_level + percent, 0, std::max(MaxVolume, m_level));
     if (target == m_level)
         return;
-    QProcess::startDetached(QStringLiteral("pactl"),
-                            {QStringLiteral("set-sink-volume"), Sink,
-                             QString::number(target) + QLatin1Char('%')});
+    m_pendingLevel = target;
     // Show it at once, so quick steps add up; the sink event confirms it.
     update(target, m_muted);
+    write();
 }
 
 void Volume::toggleMute()
 {
-    QProcess::startDetached(QStringLiteral("pactl"),
-                            {QStringLiteral("set-sink-mute"), Sink, QStringLiteral("toggle")});
+    if (m_level < 0)
+        return;
+    m_pendingMute = true;
+    update(m_level, !m_muted);
+    write();
+}
+
+// One change at a time: two pactl running together could finish in any order.
+void Volume::write()
+{
+    if (m_writer.state() != QProcess::NotRunning)
+        return;
+    if (m_pendingMute) {
+        m_pendingMute = false;
+        m_writer.start(QStringLiteral("pactl"), {QStringLiteral("set-sink-mute"), Sink,
+                                                 m_muted ? QStringLiteral("1") : QStringLiteral("0")});
+    } else if (m_pendingLevel >= 0) {
+        const QString level = QString::number(m_pendingLevel) + QLatin1Char('%');
+        m_pendingLevel = -1;
+        m_writer.start(QStringLiteral("pactl"), {QStringLiteral("set-sink-volume"), Sink, level});
+    }
 }

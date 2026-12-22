@@ -5,6 +5,10 @@ Window {
     id: bar
 
     required property string clockText
+    property bool sessionOpen: false
+
+    signal sessionRequested
+    signal volumeChanged
 
     readonly property int gap: 10
     readonly property int topGap: 8
@@ -105,9 +109,48 @@ Window {
             text: bar.clockText
         }
 
-        Row {
+        Rectangle {
+            id: sessionButton
+
+            readonly property bool active: sessionHover.hovered || bar.sessionOpen
+
             anchors.right: parent.right
-            anchors.rightMargin: bar.gap * 2
+            anchors.rightMargin: bar.gap
+            anchors.verticalCenter: parent.verticalCenter
+            width: 30
+            height: 30
+            radius: 7
+            color: active ? Colors.red : Colors.blend(Colors.bg, Colors.red, 0.30)
+
+            Accessible.role: Accessible.Button
+            Accessible.name: "Open session menu"
+            Accessible.onPressAction: bar.sessionRequested()
+
+            Label {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "⏻"
+                color: sessionButton.active ? Colors.bg : Colors.red
+                font.pixelSize: 16
+            }
+
+            HoverHandler { id: sessionHover; cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: bar.sessionRequested() }
+        }
+
+        Rectangle {
+            id: sessionDivider
+
+            anchors.right: sessionButton.left
+            anchors.rightMargin: bar.gap
+            anchors.verticalCenter: parent.verticalCenter
+            width: 1
+            height: 22
+            color: Colors.muted
+        }
+
+        Row {
+            anchors.right: sessionDivider.left
+            anchors.rightMargin: bar.gap
             height: parent.height
             spacing: bar.compact ? 12 : 26
 
@@ -131,7 +174,12 @@ Window {
                 Accessible.onPressAction: Volume.toggleMute()
 
                 HoverHandler { id: volumeHover; cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: Volume.toggleMute() }
+                TapHandler {
+                    onTapped: {
+                        Volume.toggleMute();
+                        bar.volumeChanged();
+                    }
+                }
 
                 // Drag up or down: 12 pixels are a step of 5%.
                 DragHandler {
@@ -147,6 +195,7 @@ Window {
                             return;
                         handledY -= steps * 12;
                         Volume.adjust(steps * 5);
+                        bar.volumeChanged();
                     }
                 }
             }

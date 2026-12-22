@@ -4,16 +4,28 @@ A desktop shell for Xorg and [wmd77](https://github.com/d77void/wmd77), in pure
 Qt 6: one executable, with its QML built in. It takes its looks from
 [ATG](https://github.com/d77void/ATG), without Quickshell.
 
-Work in progress. So far there is a bar on each monitor, with the workspaces,
-the clock, CPU, memory and volume. Click the volume to mute it, or drag it up
-or down to change it.
+Work in progress. So far:
+
+- a bar on each monitor, with the workspaces, the clock, CPU, memory, volume
+  and the session menu. Click the volume to mute it, or drag it up or down to
+  change it;
+- a session menu: lock, suspend, restart, shut down and log out;
+- a volume and brightness overlay;
+- the wallpaper, with a picker and colors to match, or a backdrop without one.
 
 ## Requirements
 
-- Qt 6.5 or newer (`qt6-base`, `qt6-declarative`) and libxcb
+- Qt 6.7 or newer (`qt6-base`, `qt6-declarative`) and libxcb
 - `pactl`, for the volume
+- [Amorphis](https://github.com/dani-77/amorphis), to lock the screen
 - JetBrainsMono Nerd Font, for the icons
+- Optional: [Matugen](https://github.com/InioX/matugen) 4, for the wallpaper
+  colors, and `qt6-imageformats` for WebP
 - To build: CMake and pkg-config
+
+Suspend, restart and shut down use `loginctl`, or passwordless `sudo` where
+there is none. Brightness needs write access to
+`/sys/class/backlight/*/brightness`, or `brightnessctl`.
 
 ## Build
 
@@ -23,10 +35,40 @@ cmake --build build
 ./build/hypocrisy
 ```
 
-The bar does not reserve space by itself. In wmd77's `config.toml`:
+## wmd77
+
+The bar does not reserve space by itself. In `config.toml`:
 
 ```toml
 [bar]
 enable = false
 reserve_top = 48
 ```
+
+Key bindings run `hypocrisy` with a command for the running shell, for example:
+
+```toml
+[[bind]]
+key = "M-x"
+action = "spawn"
+arg = "hypocrisy session toggle"
+
+[[bind]]
+key = "M-y"
+action = "spawn"
+arg = "hypocrisy wallpaper toggle"
+
+[[bind]]
+key = "XF86AudioRaiseVolume"
+action = "spawn"
+arg = "hypocrisy volume up"
+```
+
+`hypocrisy --help` lists them all.
+
+## Wallpaper
+
+The picker shows the images in `~/Wallpaper`, or in `HYPOCRISY_WALLPAPER_DIR`.
+Theme mix sets how much of the wallpaper's colors goes into the shell. The
+palette (`~/.cache/d77/palette.json`) and the mix (`~/.config/d77/theme-mix`)
+are shared with ATG.
