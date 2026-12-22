@@ -6,16 +6,19 @@ Qt 6: one executable, with its QML built in. It takes its looks from
 
 Work in progress. So far:
 
-- a bar on each monitor, with the workspaces, the clock, CPU, memory, volume
-  and the session menu. Click the volume to mute it, or drag it up or down to
-  change it;
+- a bar on each monitor, with the launcher, the workspaces, the clock, CPU,
+  memory, volume, network, battery and the session menu. Click the volume to mute it, or drag it up or down to
+  change it, and click the network to open `nmtui`;
+- an application launcher;
 - a session menu: lock, suspend, restart, shut down and log out;
 - a volume and brightness overlay;
 - the wallpaper, with a picker and colors to match, or a backdrop without one.
 
 ## Requirements
 
-- Qt 6.7 or newer (`qt6-base`, `qt6-declarative`) and libxcb
+- Qt 6.7 or newer (`qt6-base`, `qt6-declarative`, and `qt6-svg` for the icons)
+  and libxcb
+- UPower and NetworkManager, for the battery and the network
 - `pactl`, for the volume
 - [Amorphis](https://github.com/dani-77/amorphis), to lock the screen
 - JetBrainsMono Nerd Font, for the icons
@@ -35,6 +38,19 @@ cmake --build build
 ./build/hypocrisy
 ```
 
+`ctest --test-dir build` runs the tests.
+
+## Settings
+
+Environment variables, set before the shell starts:
+
+- `TERMINAL`: the terminal for `nmtui` and terminal programs. Without it, the
+  first of `st`, `alacritty`, `kitty`, `xfce4-terminal`, `terminator`,
+  `wezterm` and `xterm`.
+- `HYPOCRISY_ICON_THEME`: the icon theme. Without it, the one set for GTK 3.
+- `HYPOCRISY_WALLPAPER_DIR`: where the wallpapers are. Without it,
+  `~/Wallpaper`.
+
 ## wmd77
 
 The bar does not reserve space by itself. In `config.toml`:
@@ -45,7 +61,14 @@ enable = false
 reserve_top = 48
 ```
 
-Key bindings run `hypocrisy` with a command for the running shell, for example:
+The launcher goes in `[apps]`:
+
+```toml
+[apps]
+launcher = "hypocrisy launcher toggle"
+```
+
+Other key bindings run `hypocrisy` with a command for the running shell, for example:
 
 ```toml
 [[bind]]
@@ -68,7 +91,6 @@ arg = "hypocrisy volume up"
 
 ## Wallpaper
 
-The picker shows the images in `~/Wallpaper`, or in `HYPOCRISY_WALLPAPER_DIR`.
 Theme mix sets how much of the wallpaper's colors goes into the shell. The
 palette (`~/.cache/d77/palette.json`) and the mix (`~/.config/d77/theme-mix`)
 are shared with ATG.

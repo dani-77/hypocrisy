@@ -5,8 +5,10 @@ Window {
     id: bar
 
     required property string clockText
+    property bool launcherOpen: false
     property bool sessionOpen: false
 
+    signal launcherRequested
     signal sessionRequested
     signal volumeChanged
 
@@ -39,10 +41,46 @@ Window {
         radius: 12
         color: Colors.bg
 
+        Rectangle {
+            id: launcherButton
+
+            anchors.left: parent.left
+            anchors.leftMargin: bar.gap
+            anchors.verticalCenter: parent.verticalCenter
+            width: 30
+            height: 30
+            radius: 7
+            color: launcherHover.hovered || bar.launcherOpen ? Qt.lighter(Colors.magenta, 1.2) : Colors.magenta
+
+            Accessible.role: Accessible.Button
+            Accessible.name: "Open application launcher"
+            Accessible.onPressAction: bar.launcherRequested()
+
+            Label {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "󰍜"
+                color: Colors.bg
+            }
+
+            HoverHandler { id: launcherHover; cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: bar.launcherRequested() }
+        }
+
+        Rectangle {
+            id: workspaceDivider
+
+            anchors.left: launcherButton.right
+            anchors.leftMargin: bar.gap
+            anchors.verticalCenter: parent.verticalCenter
+            width: 1
+            height: 22
+            color: Colors.muted
+        }
+
         Flickable {
             id: workspaceStrip
 
-            anchors.left: parent.left
+            anchors.left: workspaceDivider.right
             anchors.leftMargin: bar.gap
             anchors.verticalCenter: parent.verticalCenter
             width: Math.max(0, clockLabel.x - x - bar.gap)
@@ -149,6 +187,8 @@ Window {
         }
 
         Row {
+            id: metrics
+
             anchors.right: sessionDivider.left
             anchors.rightMargin: bar.gap
             height: parent.height
@@ -198,6 +238,100 @@ Window {
                         bar.volumeChanged();
                     }
                 }
+            }
+
+            Label {
+                width: Math.min(implicitWidth, 200)
+                elide: Text.ElideRight
+                color: networkHover.hovered ? Colors.magenta : Colors.fg
+                text: {
+                    switch (Network.kind) {
+                    case Network.Wired: return bar.compact ? "󰈀" : "󰈀 Wired";
+                    case Network.Wireless:
+                        return bar.compact ? "󰤨" : "󰤨 " + Network.name + " " + Network.strength + "%";
+                    case Network.Other: return bar.compact ? "󰛳" : "󰛳 " + Network.name;
+                    default: return bar.compact ? "󰤭" : "󰤭 Offline";
+                    }
+                }
+
+                Accessible.role: Accessible.Button
+                Accessible.name: "Open NetworkManager in a terminal"
+                Accessible.onPressAction: Applications.runInTerminal(["nmtui"])
+
+                HoverHandler { id: networkHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: Applications.runInTerminal(["nmtui"]) }
+            }
+
+            Label {
+                id: batteryLabel
+
+                readonly property bool charging: Battery.state === Battery.Charging
+
+                visible: Battery.present
+                text: (charging ? "󰂄 " : "󰁹 ") + Battery.level + "%"
+                color: charging ? Colors.green : Battery.level < 20 ? Colors.red : Colors.fg
+
+                HoverHandler { id: batteryHover }
+            }
+        }
+    }
+
+    function duration(seconds) {
+        const minutes = Math.round(seconds / 60);
+        const hours = Math.floor(minutes / 60);
+        return hours > 0 ? hours + "h " + minutes % 60 + "min" : minutes + "min";
+    }
+
+    Tooltip {
+        anchorCenter: metrics.x + batteryLabel.x + batteryLabel.width / 2
+        visible: batteryHover.hovered && !bar.launcherOpen && !bar.sessionOpen
+        text: {
+            const left = Battery.remaining > 0 ? bar.duration(Battery.remaining) : "";
+            switch (Battery.state) {
+            case Battery.Charging: return left ? left + " until full" : "Charging";
+            case Battery.Discharging: return left ? left + " remaining" : "On battery";
+            case Battery.Full: return "Fully charged";
+            case Battery.PendingCharge: return "Plugged in, not charging";
+            case Battery.PendingDischarge: return "On battery";
+            case Battery.Empty: return "Empty";
+            default: return "Unknown state";
+            }
+        }
+    }
+
+    component Tooltip: Window {
+        id: tip
+
+        required property real anchorCenter
+        required property string text
+
+        screen: bar.screen
+        x: Math.max(screen.virtualX + bar.gap, Math.min(
+            bar.x + anchorCenter - width / 2,
+            screen.virtualX + screen.width - width - bar.gap))
+        y: bar.y + bar.height + bar.gap
+        width: Math.min(Math.ceil(tipLabel.implicitWidth) + 24, screen.width - 2 * bar.gap)
+        height: tipLabel.implicitHeight + 16
+        title: "Hypocrisy Tooltip"
+        flags: Qt.ToolTip | Qt.X11BypassWindowManagerHint | Qt.WindowDoesNotAcceptFocus |
+            Qt.WindowTransparentForInput
+        color: "transparent"
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 8
+            color: Colors.bg
+            border.color: Colors.muted
+
+            Label {
+                id: tipLabel
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
+                elide: Text.ElideRight
+                text: tip.text
             }
         }
     }

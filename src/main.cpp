@@ -1,3 +1,4 @@
+#include "iconprovider.h"
 #include "ipc.h"
 
 #include <QCommandLineParser>
@@ -17,9 +18,13 @@ int main(int argc, char **argv)
         return Ipc::send(app.arguments().sliced(1));
     }
 
-    if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
+    const bool choosePlatform = qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM");
+    if (choosePlatform)
         qputenv("QT_QPA_PLATFORM", "xcb");
     QGuiApplication app(argc, argv);
+    // Not for the programs the launcher starts.
+    if (choosePlatform)
+        qunsetenv("QT_QPA_PLATFORM");
     // Unplugging a monitor closes its bar.
     app.setQuitOnLastWindowClosed(false);
 
@@ -40,7 +45,9 @@ int main(int argc, char **argv)
         return 1;
     }
 
+    IconProvider::chooseTheme();
     QQmlApplicationEngine engine;
+    engine.addImageProvider(QStringLiteral("icon"), new IconProvider);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("Hypocrisy", "Shell");

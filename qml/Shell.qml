@@ -22,6 +22,7 @@ Item {
         onTriggered: shell.updateClock()
     }
 
+    Launcher { id: launcher }
     SessionMenu { id: sessionMenu }
     WallpaperPicker { id: wallpaperPicker }
     Osd { id: osd }
@@ -36,7 +37,9 @@ Item {
 
             screen: modelData
             clockText: shell.clockText
+            launcherOpen: launcher.visible && launcher.targetScreen === modelData
             sessionOpen: sessionMenu.visible && sessionMenu.targetScreen === modelData
+            onLauncherRequested: launcher.toggleOn(modelData)
             onSessionRequested: sessionMenu.toggleOn(modelData)
             onVolumeChanged: osd.present("volume")
         }
@@ -48,6 +51,9 @@ Item {
 
         function onReceived(target, action, argument) {
             switch (target) {
+            case "launcher":
+                shell.control(launcher, action);
+                break;
             case "session":
                 shell.control(sessionMenu, action);
                 break;

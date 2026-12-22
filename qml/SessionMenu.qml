@@ -7,6 +7,8 @@ MenuWindow {
 
     property int selected: 0
     property string error: ""
+    // Where the pointer was when the menu opened under it.
+    property var restingPointer: null
     readonly property var actions: [
         { label: "Lock", icon: "󰌾", color: Colors.blue, action: "lock" },
         { label: "Suspend", icon: "󰒲", color: Colors.yellow, action: "suspend" },
@@ -20,6 +22,14 @@ MenuWindow {
     title: "Hypocrisy Session"
     borderColor: Colors.red
 
+    // A pointer that only happens to be there must not choose for the keyboard.
+    function pointAt(index, position) {
+        if (restingPointer === null)
+            restingPointer = position;
+        else if (restingPointer !== position)
+            selected = index;
+    }
+
     function activate(index) {
         error = "";
         hide();
@@ -29,6 +39,7 @@ MenuWindow {
 
     onOpened: {
         selected = 0;
+        restingPointer = null;
         choices.forceActiveFocus();
     }
     onVisibleChanged: if (!visible) error = ""
@@ -98,7 +109,10 @@ MenuWindow {
 
                 HoverHandler {
                     cursorShape: Qt.PointingHandCursor
-                    onHoveredChanged: if (hovered) menu.selected = choice.index
+                    onPointChanged: {
+                        if (hovered)
+                            menu.pointAt(choice.index, String(point.scenePosition));
+                    }
                 }
                 TapHandler { onTapped: menu.activate(choice.index) }
             }

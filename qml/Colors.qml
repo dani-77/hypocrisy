@@ -16,6 +16,7 @@ QtObject {
     readonly property color blue: pick("blue", "#7aa2f7")
     readonly property color magenta: pick("magenta", "#bb9af7")
     readonly property color red: pick("red", "#f7768e")
+    readonly property color green: pick("green", "#9ece6a")
     readonly property color yellow: pick("yellow", "#e0af68")
 
     function blend(from, to, amount) {
