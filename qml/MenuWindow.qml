@@ -81,7 +81,7 @@ Window {
 
         parent: menu.contentItem
         anchors.fill: parent
-        radius: 12
+        radius: Colors.windowRadius
         color: Colors.bgDark
         border.width: 2
         focus: true

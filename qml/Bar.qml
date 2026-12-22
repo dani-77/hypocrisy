@@ -24,12 +24,27 @@ Window {
     width: screen.width - 2 * gap
     height: 40
     title: "Hypocrisy"
-    // wmd77 keeps the space free with reserve_top and tiles ordinary dock windows.
-    flags: Qt.X11BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus
-    visible: true
+    // As a dock, the window manager has to see it. Otherwise it stays out of the
+    // way: wmd77 keeps the space free with reserve_top.
+    flags: (Dock.supported ? 0 : Qt.X11BypassWindowManagerHint) | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus
+    visible: false
     color: "transparent"
 
-    Component.onCompleted: Qt.callLater(() => bar.lower())
+    Component.onCompleted: {
+        reserve();
+        visible = true;
+        if (!Dock.supported)
+            Qt.callLater(() => bar.lower());
+    }
+
+    onXChanged: Qt.callLater(reserve)
+    onYChanged: Qt.callLater(reserve)
+    onWidthChanged: Qt.callLater(reserve)
+
+    function reserve() {
+        if (Dock.supported)
+            Dock.reserve(bar);
+    }
 
     component Label: Text {
         textFormat: Text.PlainText
@@ -41,7 +56,7 @@ Window {
 
     Rectangle {
         anchors.fill: parent
-        radius: 12
+        radius: Colors.windowRadius
         color: Colors.bg
 
         Rectangle {
@@ -356,7 +371,7 @@ Window {
 
         Rectangle {
             anchors.fill: parent
-            radius: 8
+            radius: Math.min(8, Colors.windowRadius)
             color: Colors.bg
             border.color: Colors.muted
 

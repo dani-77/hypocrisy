@@ -10,7 +10,7 @@ endif()
 
 find_package(Qt6 6.7 REQUIRED COMPONENTS Concurrent Core DBus Gui Network Qml Quick)
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(XCB REQUIRED IMPORTED_TARGET xcb xcb-randr)
+pkg_check_modules(XCB REQUIRED IMPORTED_TARGET xcb xcb-randr xcb-xfixes)
 include(GNUInstallDirs)
 
 qt_standard_project_setup(REQUIRES 6.7)
@@ -48,9 +48,11 @@ qt_add_qml_module(hypocrisy
         src/brightness.cpp src/brightness.h
         src/cmus.cpp src/cmus.h
         src/cmushost.cpp src/cmushost.h
+        src/compositor.cpp src/compositor.h
         src/dbusmenu.cpp src/dbusmenu.h
         src/dbusproperties.cpp src/dbusproperties.h
         src/desktopentry.cpp src/desktopentry.h
+        src/dock.cpp src/dock.h
         src/iconprovider.cpp src/iconprovider.h
         src/ipc.cpp src/ipc.h
         src/network.cpp src/network.h

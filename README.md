@@ -65,7 +65,7 @@ Environment variables, set before the shell starts:
 
 ## wmd77
 
-The bar does not reserve space by itself. In `config.toml`:
+wmd77 does not reserve space for the bar by itself. In `config.toml`:
 
 ```toml
 [bar]
@@ -100,6 +100,16 @@ arg = "hypocrisy volume up"
 ```
 
 `hypocrisy --help` lists them all.
+
+## Whiplash
+
+In the X11 session of [Whiplash](https://github.com/dani-77/whiplash), the bar
+reserves its own space on each monitor.
+
+## Compositor
+
+The bar and the menus have rounded corners while a compositor such as picom is
+running, and square ones otherwise. They change as soon as it starts or stops.
 
 ## Tray
 
