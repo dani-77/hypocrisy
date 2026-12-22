@@ -63,11 +63,17 @@ qt_add_qml_module(hypocrisy
         src/workspaces.cpp src/workspaces.h
 )
 
+# The H alone up to 48 pixels: the full logo needs more.
+set(ICON_SIZES 16 22 24 32 48 64 128 256)
+list(TRANSFORM ICON_SIZES REPLACE "(.+)" "assets/icons/\\1.png" OUTPUT_VARIABLE ICONS)
+
 qt_add_resources(hypocrisy data
     PREFIX /hypocrisy
     FILES
-        assets/d77-logo.png
         assets/d77-palette.json
+        ${ICONS}
+        assets/logo-h.png
+        assets/logo.png
         assets/matugen.toml
         scripts/session.sh
 )
@@ -87,3 +93,8 @@ if(BUILD_TESTING)
 endif()
 
 install(TARGETS hypocrisy RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+foreach(size ${ICON_SIZES})
+    install(FILES assets/icons/${size}.png
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps
+        RENAME hypocrisy.png)
+endforeach()

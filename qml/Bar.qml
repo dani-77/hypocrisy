@@ -52,16 +52,18 @@ Window {
             width: 30
             height: 30
             radius: 7
-            color: launcherHover.hovered || bar.launcherOpen ? Qt.lighter(Colors.magenta, 1.2) : Colors.magenta
+            color: launcherHover.hovered || bar.launcherOpen ? Colors.blend(Colors.bg, Colors.magenta, 0.35) : Colors.bgHighlight
 
             Accessible.role: Accessible.Button
             Accessible.name: "Open application launcher"
             Accessible.onPressAction: bar.launcherRequested()
 
-            Label {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: "󰍜"
-                color: Colors.bg
+            Image {
+                anchors.centerIn: parent
+                width: 24
+                height: 24
+                source: "qrc:/hypocrisy/assets/logo-h.png"
+                sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
             }
 
             HoverHandler { id: launcherHover; cursorShape: Qt.PointingHandCursor }

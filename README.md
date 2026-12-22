@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.png" width="280" alt=""></p>
+
 # Hypocrisy
 
 A desktop shell for Xorg and [wmd77](https://github.com/d77void/wmd77), in pure

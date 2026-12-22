@@ -82,7 +82,7 @@ QString render(const QString &path, const RootPixmap::Layout &layout)
     canvas.fill(QColor(0x1a, 0x1b, 0x26));
     QPainter painter(&canvas);
     painter.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
-    const QImage logo(u":/hypocrisy/assets/d77-logo.png"_s);
+    const QImage logo(u":/hypocrisy/assets/logo.png"_s);
     for (const QRect &monitor : layout.monitors) {
         if (picture.isNull())
             drawBackdrop(painter, monitor, logo);

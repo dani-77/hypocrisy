@@ -4,6 +4,7 @@
 
 #include <QCommandLineParser>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QQmlApplicationEngine>
 
 #include <cstdio>
@@ -52,6 +53,10 @@ int main(int argc, char **argv)
     }
 
     IconProvider::chooseTheme();
+    QIcon icon;
+    for (const int size : {16, 22, 24, 32, 48, 64, 128, 256})
+        icon.addFile(QStringLiteral(":/hypocrisy/assets/icons/%1.png").arg(size));
+    app.setWindowIcon(icon);
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("icon"), new IconProvider);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
