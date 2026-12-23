@@ -28,6 +28,8 @@ Window {
         cache: false
         sourceSize: Qt.size(Math.round(background.width * Screen.devicePixelRatio),
                             Math.round(background.height * Screen.devicePixelRatio))
-        source: Wallpaper.ready ? "image://wallpaper/" + encodeURIComponent(Wallpaper.currentPath) : ""
+        // The width and not the scale, which changes without a signal.
+        source: Wallpaper.ready ? "image://wallpaper/" + background.width + "/"
+                                  + encodeURIComponent(Wallpaper.currentPath) : ""
     }
 }

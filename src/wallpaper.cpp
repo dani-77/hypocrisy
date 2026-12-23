@@ -36,7 +36,7 @@ QString writeFile(const QString &path, const QByteArray &data)
     return u"Cannot save %1: %2"_s.arg(path, file.errorString());
 }
 
-void drawBackdrop(QPainter &painter, const QRect &monitor, const QImage &logo)
+void drawBackdrop(QPainter &painter, const QRect &monitor, const QImage &logo, qreal scale)
 {
     const qreal w = monitor.width();
     const qreal h = monitor.height();
@@ -54,7 +54,9 @@ void drawBackdrop(QPainter &painter, const QRect &monitor, const QImage &logo)
     band(QRectF(w * 0.68, -h * 0.3, w * 0.8, h * 1.6), QColor(0x55, 0x46, 0x70));
     band(QRectF(w * 0.84, -h * 0.2, w * 0.4, h * 1.3), QColor(0x86, 0x6e, 0xb0));
     painter.setOpacity(0.25);
-    painter.drawImage(QRectF(48, h - 228, 180, 180), logo);
+    const qreal margin = 48 * scale;
+    const qreal size = 180 * scale;
+    painter.drawImage(QRectF(margin, h - margin - size, size, size), logo);
     painter.restore();
 }
 
@@ -81,7 +83,8 @@ QString read(const QString &path, QImage &picture)
     return u"Cannot read %1: %2"_s.arg(path, reader.errorString());
 }
 
-QImage paint(const QImage &picture, const RootPixmap::Layout &layout)
+// The layout is in device pixels; scale is how many of them make one of ours.
+QImage paint(const QImage &picture, const RootPixmap::Layout &layout, qreal scale)
 {
     QImage canvas(layout.size, QImage::Format_RGB32);
     canvas.fill(QColor(0x1a, 0x1b, 0x26));
@@ -90,14 +93,14 @@ QImage paint(const QImage &picture, const RootPixmap::Layout &layout)
     const QImage logo(u":/hypocrisy/assets/logo.png"_s);
     for (const QRect &monitor : layout.monitors) {
         if (picture.isNull())
-            drawBackdrop(painter, monitor, logo);
+            drawBackdrop(painter, monitor, logo, scale);
         else
             drawImage(painter, monitor, picture);
     }
     return canvas;
 }
 
-QString render(const QString &path, const RootPixmap::Layout &layout)
+QString render(const QString &path, const RootPixmap::Layout &layout, qreal scale)
 {
     QImage picture;
     // On Wayland this only finds out whether it can be shown.
@@ -105,17 +108,21 @@ QString render(const QString &path, const RootPixmap::Layout &layout)
         return u"Cannot read the screen layout"_s;
     if (const QString error = read(path, picture); !error.isEmpty() || LayerShell::active())
         return error;
-    return RootPixmap::set(paint(picture, layout));
+    return RootPixmap::set(paint(picture, layout, scale));
 }
 }
 
 QImage WallpaperProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize)
 {
+    const qsizetype slash = id.indexOf(u'/');
+    const int width = id.left(slash).toInt();
+    const QString path = QUrl::fromPercentEncoding(id.mid(slash + 1).toUtf8());
     QImage picture;
-    if (requestedSize.isEmpty() || !read(QUrl::fromPercentEncoding(id.toUtf8()), picture).isEmpty())
+    if (slash < 0 || width <= 0 || requestedSize.isEmpty() || !read(path, picture).isEmpty())
         return {};
     *size = requestedSize;
-    return paint(picture, {requestedSize, {QRect(QPoint(), requestedSize)}});
+    const qreal scale = qreal(requestedSize.width()) / width;
+    return paint(picture, {requestedSize, {QRect(QPoint(), requestedSize)}}, scale);
 }
 
 Wallpaper::Wallpaper(QObject *parent) : QObject(parent)
@@ -217,7 +224,7 @@ void Wallpaper::draw(const QString &path)
         watcher->deleteLater();
         drawn(path, watcher->result());
     });
-    watcher->setFuture(QtConcurrent::run(render, path, m_layout));
+    watcher->setFuture(QtConcurrent::run(render, path, m_layout, qGuiApp->devicePixelRatio()));
 }
 
 void Wallpaper::drawn(const QString &path, const QString &error)
