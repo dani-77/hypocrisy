@@ -2,14 +2,31 @@ import QtQuick
 import QtQuick.Layouts
 import Hypocrisy
 
-// Volume and brightness overlay.
+// Volume, brightness and power profile overlay.
 Window {
     id: osd
 
     property string mode: "volume"
+    readonly property string profileLabel: {
+        switch (PowerProfile.current) {
+        case "performance": return "Performance";
+        case "balanced": return "Balanced";
+        case "power-saver": return "Power saver";
+        default: return "";
+        }
+    }
     readonly property bool muted: mode === "volume" && Volume.muted
-    readonly property int level: mode === "brightness" ? Brightness.level : Volume.level
-    readonly property color accent: mode === "brightness" ? Colors.yellow : muted ? Colors.red : Colors.magenta
+    readonly property var profile: {
+        switch (PowerProfile.current) {
+        case "performance": return { icon: "󰓅", level: 100, color: Colors.red };
+        case "balanced": return { icon: "󰗑", level: 67, color: Colors.blue };
+        case "power-saver": return { icon: "󰌪", level: 33, color: Colors.green };
+        default: return { icon: "󰗑", level: -1, color: Colors.muted };
+        }
+    }
+    readonly property int level: mode === "power" ? profile.level
+        : mode === "brightness" ? Brightness.level : Volume.level
+    readonly property color accent: mode === "power" ? profile.color : mode === "brightness" ? Colors.yellow : muted ? Colors.red : Colors.magenta
 
     screen: Application.screens[0]
     width: 300
@@ -55,7 +72,7 @@ Window {
             spacing: 14
 
             Text {
-                text: osd.mode === "brightness" ? "󰃠" : osd.muted ? "󰝟" : "󰕾"
+                text: osd.mode === "power" ? osd.profile.icon : osd.mode === "brightness" ? "󰃠" : osd.muted ? "󰝟" : "󰕾"
                 color: osd.accent
                 font.family: "JetBrainsMono Nerd Font"
                 font.pixelSize: 22
@@ -76,7 +93,7 @@ Window {
             }
 
             Text {
-                text: osd.muted ? "Muted" : osd.level + "%"
+                text: osd.mode === "power" ? osd.profileLabel : osd.muted ? "Muted" : osd.level + "%"
                 color: Colors.fg
                 font.family: "monospace"
                 font.pixelSize: 13

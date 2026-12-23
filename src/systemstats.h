@@ -12,6 +12,10 @@ class SystemStats : public QObject
     QML_SINGLETON
     Q_PROPERTY(int cpu READ cpu NOTIFY cpuChanged)
     Q_PROPERTY(int memory READ memory NOTIFY memoryChanged)
+    Q_PROPERTY(int cores READ cores CONSTANT)
+    // In GiB.
+    Q_PROPERTY(double memoryUsed READ memoryUsed NOTIFY memorySizeChanged)
+    Q_PROPERTY(double memoryTotal READ memoryTotal NOTIFY memorySizeChanged)
     // Only updated by refreshDetails(). -1 when unknown.
     Q_PROPERTY(int temperature READ temperature NOTIFY detailsChanged)
     Q_PROPERTY(int disk READ disk NOTIFY detailsChanged)
@@ -21,6 +25,9 @@ public:
 
     int cpu() const { return m_cpu; }
     int memory() const { return m_memory; }
+    int cores() const;
+    double memoryUsed() const { return m_memoryUsed; }
+    double memoryTotal() const { return m_memoryTotal; }
     // CPU temperature in degrees Celsius.
     int temperature() const { return m_temperature; }
     // Use of the root file system in percent, like df.
@@ -31,6 +38,7 @@ public:
 signals:
     void cpuChanged();
     void memoryChanged();
+    void memorySizeChanged();
     void detailsChanged();
 
 private:
@@ -41,6 +49,8 @@ private:
     QTimer m_timer;
     int m_cpu = -1;
     int m_memory = -1;
+    double m_memoryUsed = 0;
+    double m_memoryTotal = 0;
     QString m_temperatureFile;
     int m_temperature = -1;
     int m_disk = -1;

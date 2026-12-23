@@ -45,6 +45,7 @@ set(QML_FILES
     qml/Osd.qml
     qml/SessionMenu.qml
     qml/Shell.qml
+    qml/SystemMonitor.qml
     qml/Tray.qml
     qml/TrayMenu.qml
     qml/WallpaperPicker.qml
@@ -76,6 +77,8 @@ qt_add_qml_module(hypocrisy
         src/layershell.cpp src/layershell.h
         src/network.cpp src/network.h
         src/popupgrab.h
+        src/powerprofile.cpp src/powerprofile.h
+        src/processes.cpp src/processes.h
         src/rootpixmap.cpp src/rootpixmap.h
         src/session.cpp src/session.h
         src/systemstats.cpp src/systemstats.h

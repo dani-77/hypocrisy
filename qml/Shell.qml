@@ -24,7 +24,7 @@ Item {
 
     // One at a time: a command can open a menu while another is open.
     function closeOthers(opened) {
-        for (const menu of [launcher, sessionMenu, wallpaperPicker, musicPicker, trayMenu, dashboard]) {
+        for (const menu of [launcher, sessionMenu, wallpaperPicker, musicPicker, trayMenu, dashboard, systemMonitor]) {
             if (menu !== opened)
                 menu.hide();
         }
@@ -35,6 +35,7 @@ Item {
     WallpaperPicker { id: wallpaperPicker; onOpened: shell.closeOthers(wallpaperPicker) }
     Osd { id: osd }
     MusicPicker { id: musicPicker; onOpened: shell.closeOthers(musicPicker) }
+    SystemMonitor { id: systemMonitor; onOpened: shell.closeOthers(systemMonitor) }
     TrayMenu { id: trayMenu; onOpened: shell.closeOthers(trayMenu) }
     Dashboard {
         id: dashboard
@@ -64,12 +65,23 @@ Item {
             clockText: shell.clockText
             launcherOpen: launcher.visible && launcher.targetScreen === modelData
             sessionOpen: sessionMenu.visible && sessionMenu.targetScreen === modelData
-            popupOpen: [launcher, sessionMenu, dashboard, musicPicker, trayMenu]
+            popupOpen: [launcher, sessionMenu, dashboard, musicPicker, trayMenu, systemMonitor]
                 .some(menu => menu.visible && menu.targetScreen === modelData)
             onLauncherRequested: launcher.toggleOn(modelData)
             onSessionRequested: sessionMenu.toggleOn(modelData)
             onTrayMenuRequested: (item, center) => trayMenu.openFor(item, modelData, center + x - modelData.virtualX)
+            osdOpen: osd.visible && osd.screen === modelData
+            powerProfileLabel: osd.profileLabel
             onVolumeChanged: osd.present("volume")
+            onMonitorRequested: tab => systemMonitor.toggleTab(tab, modelData)
+        }
+    }
+
+    Connections {
+        target: PowerProfile
+
+        function onCycled() {
+            osd.present("power");
         }
     }
 
@@ -92,6 +104,15 @@ Item {
                 case "previous": Cmus.previous(); break;
                 default: shell.control(musicPicker, action);
                 }
+                break;
+            case "monitor":
+                shell.control(systemMonitor, action);
+                break;
+            case "power":
+                if (action === "cycle")
+                    PowerProfile.cycle();
+                else
+                    osd.present("power");
                 break;
             case "session":
                 shell.control(sessionMenu, action);

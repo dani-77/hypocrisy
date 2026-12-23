@@ -10,13 +10,16 @@ Work in progress. So far:
 
 - a bar on each monitor, with the launcher, the workspaces, the clock, CPU,
   memory, volume, network, battery, tray and the session menu. Click the volume to mute it, or drag it up or down to
-  change it, and click the network to open `nmtui`;
+  change it, click the network to open `nmtui`, and click the battery to
+  change the power profile;
+- a system monitor, with the processes using the most CPU or memory. Click the
+  CPU or the memory to open it;
 - an application launcher;
 - a dashboard with the system, the weather, the music, the network and the
   session;
 - a music picker that plays albums in cmus;
 - a session menu: lock, suspend, restart, shut down and log out;
-- a volume and brightness overlay;
+- a volume, brightness and power profile overlay;
 - the wallpaper, with a picker and colors to match, or a backdrop without one.
 
 ## Requirements
@@ -26,6 +29,7 @@ Work in progress. So far:
 - For Wayland: layer-shell-qt and libwayland, needed to build it too, with
   wayland-scanner and wayland-protocols
 - UPower and NetworkManager, for the battery and the network
+- Optional: power-profiles-daemon 0.20 or newer, for the power profiles
 - cmus for the music, and `ffprobe` to read the tags of the albums. With tmux
   or screen, cmus starts in a session named `cmus`; otherwise it runs hidden
   until the X session ends

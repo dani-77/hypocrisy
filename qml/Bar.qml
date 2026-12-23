@@ -9,10 +9,14 @@ Window {
     property bool sessionOpen: false
     // Any menu, on this screen. Tooltips would cover it.
     property bool popupOpen: false
+    // The overlay goes where the battery's tooltip would.
+    property bool osdOpen: false
+    property string powerProfileLabel: ""
 
     signal launcherRequested
     signal sessionRequested
     signal volumeChanged
+    signal monitorRequested(string tab)
     signal trayMenuRequested(var item, real center)
 
     readonly property int gap: 10
@@ -240,11 +244,27 @@ Window {
             Label {
                 visible: bar.width >= 700 && SystemStats.cpu >= 0
                 text: "󰻠 " + SystemStats.cpu + "%"
+                color: cpuHover.hovered ? Colors.magenta : Colors.fg
+
+                Accessible.role: Accessible.Button
+                Accessible.name: "Open the CPU monitor"
+                Accessible.onPressAction: bar.monitorRequested("cpu")
+
+                HoverHandler { id: cpuHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: bar.monitorRequested("cpu") }
             }
 
             Label {
                 visible: bar.width >= 700 && SystemStats.memory >= 0
                 text: "󰍛 " + SystemStats.memory + "%"
+                color: memoryHover.hovered ? Colors.magenta : Colors.fg
+
+                Accessible.role: Accessible.Button
+                Accessible.name: "Open the memory monitor"
+                Accessible.onPressAction: bar.monitorRequested("memory")
+
+                HoverHandler { id: memoryHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: bar.monitorRequested("memory") }
             }
 
             Label {
@@ -312,9 +332,18 @@ Window {
 
                 visible: Battery.present
                 text: (charging ? "󰂄 " : "󰁹 ") + Battery.level + "%"
-                color: charging ? Colors.green : Battery.level < 20 ? Colors.red : Colors.fg
+                color: batteryHover.hovered && bar.powerProfileLabel ? Colors.magenta
+                    : charging ? Colors.green : Battery.level < 20 ? Colors.red : Colors.fg
 
-                HoverHandler { id: batteryHover }
+                Accessible.role: Accessible.Button
+                Accessible.name: "Change the power profile"
+                Accessible.onPressAction: PowerProfile.cycle()
+
+                HoverHandler {
+                    id: batteryHover
+                    cursorShape: bar.powerProfileLabel ? Qt.PointingHandCursor : Qt.ArrowCursor
+                }
+                TapHandler { onTapped: PowerProfile.cycle() }
             }
         }
     }
@@ -327,8 +356,9 @@ Window {
 
     Tooltip {
         anchorCenter: metrics.x + batteryLabel.x + batteryLabel.width / 2
-        visible: batteryHover.hovered && !bar.popupOpen
-        text: {
+        visible: batteryHover.hovered && !bar.popupOpen && !bar.osdOpen
+        text: summary + (bar.powerProfileLabel ? "\nPower profile: " + bar.powerProfileLabel : "")
+        readonly property string summary: {
             const left = Battery.remaining > 0 ? bar.duration(Battery.remaining) : "";
             switch (Battery.state) {
             case Battery.Charging: return left ? left + " until full" : "Charging";

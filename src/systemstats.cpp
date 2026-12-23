@@ -7,10 +7,14 @@
 #include <algorithm>
 #include <cmath>
 
+#include <unistd.h>
+
 using namespace Qt::StringLiterals;
 using namespace std::chrono_literals;
 
 namespace {
+constexpr double KiBPerGiB = 1024 * 1024;
+
 QByteArray readLine(const QString &path)
 {
     QFile file(path);
@@ -44,6 +48,11 @@ SystemStats::SystemStats(QObject *parent) : QObject(parent)
     m_timer.start(2s);
     sample();
     m_temperatureFile = findTemperatureFile();
+}
+
+int SystemStats::cores() const
+{
+    return int(::sysconf(_SC_NPROCESSORS_ONLN));
 }
 
 void SystemStats::sample()
@@ -100,6 +109,12 @@ void SystemStats::sampleMemory()
     if (memory != m_memory) {
         m_memory = memory;
         emit memoryChanged();
+    }
+    const double used = double(total - available) / KiBPerGiB;
+    if (used != m_memoryUsed) {
+        m_memoryUsed = used;
+        m_memoryTotal = double(total) / KiBPerGiB;
+        emit memorySizeChanged();
     }
 }
 
