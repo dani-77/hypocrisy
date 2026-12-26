@@ -55,6 +55,14 @@ foreach(file ${QML_FILES})
     set_source_files_properties(${file} PROPERTIES QT_RESOURCE_ALIAS ${name})
 endforeach()
 
+# What reads the system itself.
+if(CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")
+    set(SYSTEM_SOURCES src/freebsd/brightness.cpp src/freebsd/network.cpp
+        src/freebsd/soundcard.c src/freebsd/soundcard.h src/freebsd/volume.cpp)
+else()
+    set(SYSTEM_SOURCES src/brightness.cpp src/network.cpp src/volume.cpp)
+endif()
+
 qt_add_qml_module(hypocrisy
     URI Hypocrisy
     VERSION 1.0
@@ -63,7 +71,8 @@ qt_add_qml_module(hypocrisy
         src/albums.cpp src/albums.h
         src/applications.cpp src/applications.h
         src/battery.cpp src/battery.h
-        src/brightness.cpp src/brightness.h
+        ${SYSTEM_SOURCES}
+        src/brightness.h
         src/cmus.cpp src/cmus.h
         src/cmushost.cpp src/cmushost.h
         src/compositor.cpp src/compositor.h
@@ -75,7 +84,7 @@ qt_add_qml_module(hypocrisy
         src/iconprovider.cpp src/iconprovider.h
         src/ipc.cpp src/ipc.h
         src/layershell.cpp src/layershell.h
-        src/network.cpp src/network.h
+        src/network.h
         src/popupgrab.h
         src/powerprofile.cpp src/powerprofile.h
         src/processes.cpp src/processes.h
@@ -86,7 +95,7 @@ qt_add_qml_module(hypocrisy
         src/textfold.h
         src/theme.cpp src/theme.h
         src/trayitem.cpp src/trayitem.h
-        src/volume.cpp src/volume.h
+        src/volume.h
         src/wallpaper.cpp src/wallpaper.h
         src/wallpaperprovider.h
         src/weather.cpp src/weather.h
@@ -112,6 +121,10 @@ target_include_directories(hypocrisy PRIVATE src ${CMAKE_CURRENT_BINARY_DIR}/pro
 target_compile_definitions(hypocrisy PRIVATE HYPOCRISY_VERSION="${PROJECT_VERSION}")
 target_compile_options(hypocrisy PRIVATE -Wall -Wextra)
 target_link_libraries(hypocrisy PRIVATE Qt6::Concurrent Qt6::Core Qt6::DBus Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick PkgConfig::XCB PkgConfig::WAYLAND LayerShellQt::Interface)
+if(CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")
+    # forkpty, and the volume
+    target_link_libraries(hypocrisy PRIVATE util mixer)
+endif()
 
 include(CTest)
 if(BUILD_TESTING)

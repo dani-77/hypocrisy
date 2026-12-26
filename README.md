@@ -44,6 +44,23 @@ Suspend, restart and shut down use `loginctl`, or passwordless `sudo` where
 there is none. Brightness needs write access to
 `/sys/class/backlight/*/brightness`, or `brightnessctl`.
 
+### FreeBSD
+
+Experimental, tried on FreeBSD 14.5. The CPU, memory, network, volume and
+brightness come from the base system, so NetworkManager, `pactl` and
+`brightnessctl` are not needed. From packages: `qt6-base`, `qt6-declarative`,
+`qt6-svg`, `qt6-wayland`, `plasma6-layer-shell-qt`, `upower`,
+`nerd-fonts-jetbrainsmono`, `ca_root_nss` and `noto-emoji` for the weather, and
+`cmake-core`, `pkgconf` and `wayland-protocols` to build.
+
+- D-Bus has to be running (`dbus_enable="YES"`) for the battery.
+- The CPU temperature needs `coretemp` or `amdtemp` loaded.
+- Suspend, restart and shut down work for users in the `operator` group, or with
+  passwordless `sudo`. Brightness needs access to `/dev/backlight`.
+- The network button opens `nmtui`, which FreeBSD does not have: provide a
+  program with that name.
+- Matugen and power-profiles-daemon have no package.
+
 ## Build
 
 ```
@@ -60,7 +77,7 @@ Environment variables, set before the shell starts:
 
 - `TERMINAL`: the terminal for `nmtui` and terminal programs. Without it, the
   first of `st`, `alacritty`, `kitty`, `xfce4-terminal`, `terminator`,
-  `wezterm` and `xterm`.
+  `wezterm`, `xterm` and `foot`.
 - `HYPOCRISY_ICON_THEME`: the icon theme. Without it, the one set for GTK 3.
 - `HYPOCRISY_MUSIC_DIR`: where the music is. Without it, the XDG music
   directory. Albums in the library of cmus are always listed.

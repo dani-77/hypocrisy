@@ -1,10 +1,16 @@
 #pragma once
 
+#ifdef __FreeBSD__
+#include <QObject>
+#include <QTimer>
+#else
 #include "dbusproperties.h"
+#endif
 
 #include <QtQml/qqmlregistration.h>
 
-// The connection that carries the default route, from NetworkManager.
+// The connection that carries the default route, from NetworkManager. On
+// FreeBSD, from the kernel (src/freebsd/network.cpp).
 class Network : public QObject
 {
     Q_OBJECT
@@ -32,7 +38,14 @@ signals:
 private:
     void follow();
 
+#ifdef __FreeBSD__
+    QTimer m_timer;
+    Kind m_kind = Offline;
+    QString m_name;
+    int m_strength = 0;
+#else
     DBusProperties m_manager;
     DBusProperties m_connection;
     DBusProperties m_accessPoint;
+#endif
 };

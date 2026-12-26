@@ -6,6 +6,15 @@
 #include <algorithm>
 #include <chrono>
 
+#ifdef __FreeBSD__
+#include <sys/types.h>
+#include <sys/proc.h>
+#include <sys/sysctl.h>
+#include <sys/user.h>
+
+#include <cstring>
+#include <vector>
+#endif
 #include <unistd.h>
 
 using namespace Qt::StringLiterals;
@@ -14,11 +23,13 @@ using namespace std::chrono_literals;
 namespace {
 constexpr qsizetype Shown = 12;
 
+#ifndef __FreeBSD__
 QByteArray readAll(const QString &path)
 {
     QFile file(path);
     return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
 }
+#endif
 
 qint64 now()
 {
@@ -57,18 +68,47 @@ void Processes::setByMemory(bool byMemory)
     sort();
 }
 
-void Processes::sample()
+#ifdef __FreeBSD__
+// The kernel counts in microseconds.
+double Processes::ticksPerSecond()
 {
-    static const double ticksPerSecond = double(::sysconf(_SC_CLK_TCK));
-    static const double memoryPages = double(::sysconf(_SC_PHYS_PAGES));
+    return 1e6;
+}
 
-    const qint64 time = now();
-    const double seconds = m_previousTime > 0 ? double(time - m_previousTime) / 1000 : 0;
-    if (seconds > 0)
-        m_timer.setInterval(2s);
+QList<Processes::Usage> Processes::readUsage()
+{
+    int mib[] = {CTL_KERN, KERN_PROC, KERN_PROC_PROC};
+    size_t size = 0;
+    if (::sysctl(mib, std::size(mib), nullptr, &size, nullptr, 0) != 0)
+        return {};
+    // Room for processes started in between.
+    std::vector<kinfo_proc> table(size / sizeof(kinfo_proc) + 32);
+    size = table.size() * sizeof(kinfo_proc);
+    if (::sysctl(mib, std::size(mib), table.data(), &size, nullptr, 0) != 0
+        || size < sizeof(kinfo_proc) || table[0].ki_structsize != int(sizeof(kinfo_proc)))
+        return {};
+    table.resize(size / sizeof(kinfo_proc));
 
-    m_processes.clear();
-    QHash<int, qint64> ticks;
+    QList<Usage> result;
+    for (const kinfo_proc &process : table) {
+        // The time the CPUs do nothing is a kernel process here.
+        if ((process.ki_flag & P_SYSTEM) && std::strcmp(process.ki_comm, "idle") == 0)
+            continue;
+        result << Usage{process.ki_pid, QString::fromUtf8(process.ki_comm), qint64(process.ki_runtime),
+                        double(process.ki_rssize)};
+    }
+    return result;
+}
+#else
+double Processes::ticksPerSecond()
+{
+    static const double ticks = double(::sysconf(_SC_CLK_TCK));
+    return ticks;
+}
+
+QList<Processes::Usage> Processes::readUsage()
+{
+    QList<Usage> result;
     const QStringList entries = QDir(u"/proc"_s).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Unsorted);
     for (const QString &entry : entries) {
         bool ok = false;
@@ -85,13 +125,31 @@ void Processes::sample()
         const QList<QByteArray> fields = stat.sliced(close + 1).simplified().split(' ');
         if (fields.size() < 22)
             continue;
-        Process process{pid, QString::fromUtf8(stat.sliced(open + 1, close - open - 1)),
-                        fields[11].toLongLong() + fields[12].toLongLong(), 0, 0};
-        const auto previous = m_previousTicks.constFind(pid);
+        result << Usage{pid, QString::fromUtf8(stat.sliced(open + 1, close - open - 1)),
+                        fields[11].toLongLong() + fields[12].toLongLong(), fields[21].toDouble()};
+    }
+    return result;
+}
+#endif
+
+void Processes::sample()
+{
+    static const double memoryPages = double(::sysconf(_SC_PHYS_PAGES));
+
+    const qint64 time = now();
+    const double seconds = m_previousTime > 0 ? double(time - m_previousTime) / 1000 : 0;
+    if (seconds > 0)
+        m_timer.setInterval(2s);
+
+    m_processes.clear();
+    QHash<int, qint64> ticks;
+    for (const Usage &usage : readUsage()) {
+        Process process{usage.pid, usage.name, usage.ticks, 0, 0};
+        const auto previous = m_previousTicks.constFind(usage.pid);
         if (seconds > 0 && previous != m_previousTicks.constEnd())
-            process.cpu = std::max(0.0, 100 * double(process.ticks - *previous) / ticksPerSecond / seconds);
-        process.memory = 100 * fields[21].toDouble() / memoryPages;
-        ticks.insert(pid, process.ticks);
+            process.cpu = std::max(0.0, 100 * double(process.ticks - *previous) / ticksPerSecond() / seconds);
+        process.memory = 100 * usage.pages / memoryPages;
+        ticks.insert(usage.pid, process.ticks);
         m_processes << process;
     }
     m_previousTicks = ticks;

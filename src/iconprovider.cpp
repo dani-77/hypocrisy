@@ -21,7 +21,11 @@ void IconProvider::chooseTheme()
     if (!theme.isEmpty())
         QIcon::setThemeName(theme);
     // Old programs still install their icon here.
-    QIcon::setFallbackSearchPaths(QIcon::fallbackSearchPaths() << u"/usr/share/pixmaps"_s);
+    QIcon::setFallbackSearchPaths(QIcon::fallbackSearchPaths() << u"/usr/share/pixmaps"_s
+#ifdef __FreeBSD__
+                                                                    << u"/usr/local/share/pixmaps"_s
+#endif
+    );
 }
 
 QPixmap IconProvider::requestPixmap(const QString &id, QSize *size, const QSize &requestedSize)

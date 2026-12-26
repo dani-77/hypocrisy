@@ -6,7 +6,8 @@
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
-// The processes using the most CPU or memory, sampled from /proc while running.
+// The processes using the most CPU or memory, sampled while running:
+// from /proc, or with sysctl on FreeBSD.
 class Processes : public QObject
 {
     Q_OBJECT
@@ -41,6 +42,16 @@ private:
         double memory;
     };
 
+    struct Usage {
+        int pid;
+        QString name;
+        // CPU time so far, and the resident memory in pages.
+        qint64 ticks;
+        double pages;
+    };
+
+    static double ticksPerSecond();
+    static QList<Usage> readUsage();
     void sample();
     void sort();
 

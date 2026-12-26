@@ -13,6 +13,15 @@ as_root() {
     fi
 }
 
+# On FreeBSD the operator group may do this without root.
+as_operator() {
+    if id -Gn | grep -qw operator; then
+        "$@"
+    else
+        as_root "$@"
+    fi
+}
+
 action=${1:-}
 case "$action" in
     suspend|reboot|poweroff|logout) ;;
@@ -26,13 +35,22 @@ if command -v loginctl >/dev/null 2>&1; then
     exec loginctl "$action"
 fi
 
+if [ "$(uname -s)" = FreeBSD ]; then
+    case "$action" in
+        suspend) as_operator /usr/sbin/acpiconf -s 3; exit ;;
+        reboot) as_operator /sbin/shutdown -r now; exit ;;
+        # -h would halt without turning the power off.
+        poweroff) as_operator /sbin/shutdown -p now; exit ;;
+    esac
+fi
+
 case "$action" in
     suspend) as_root sh -c 'echo mem > /sys/power/state' ;;
     reboot) as_root /sbin/shutdown -r now ;;
     poweroff) as_root /sbin/shutdown -h now ;;
     logout)
-        # The X session ends with its window manager.
-        for wm in wmd77 pwm whiplash openbox; do
+        # The session ends with its window manager.
+        for wm in wmd77 pwm whiplash wasp openbox; do
             if pkill -TERM -u "$(id -u)" -x "$wm"; then
                 exit 0
             fi

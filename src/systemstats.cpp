@@ -7,6 +7,11 @@
 #include <algorithm>
 #include <cmath>
 
+#ifdef __FreeBSD__
+#include <sys/types.h>
+#include <sys/resource.h>
+#include <sys/sysctl.h>
+#endif
 #include <unistd.h>
 
 using namespace Qt::StringLiterals;
@@ -15,6 +20,25 @@ using namespace std::chrono_literals;
 namespace {
 constexpr double KiBPerGiB = 1024 * 1024;
 
+#ifdef __FreeBSD__
+template <typename T>
+bool readSysctl(const char *name, T &value)
+{
+    size_t size = sizeof value;
+    return ::sysctlbyname(name, &value, &size, nullptr, 0) == 0 && size == sizeof value;
+}
+
+// From coretemp(4) or amdtemp(4) if loaded, or the first ACPI thermal zone.
+int readTemperature()
+{
+    for (const char *name : {"dev.cpu.0.temperature", "hw.acpi.thermal.tz0.temperature"}) {
+        int decikelvins = 0;
+        if (readSysctl(name, decikelvins) && decikelvins > 0)
+            return qRound((decikelvins - 2731.5) / 10);
+    }
+    return -1;
+}
+#else
 QByteArray readLine(const QString &path)
 {
     QFile file(path);
@@ -40,6 +64,7 @@ QString findTemperatureFile()
     }
     return thermal.filePath(u"thermal_zone0/temp"_s);
 }
+#endif
 }
 
 SystemStats::SystemStats(QObject *parent) : QObject(parent)
@@ -47,7 +72,9 @@ SystemStats::SystemStats(QObject *parent) : QObject(parent)
     connect(&m_timer, &QTimer::timeout, this, &SystemStats::sample);
     m_timer.start(2s);
     sample();
+#ifndef __FreeBSD__
     m_temperatureFile = findTemperatureFile();
+#endif
 }
 
 int SystemStats::cores() const
@@ -61,6 +88,30 @@ void SystemStats::sample()
     sampleMemory();
 }
 
+#ifdef __FreeBSD__
+void SystemStats::sampleCpu()
+{
+    long times[CPUSTATES];
+    if (!readSysctl("kern.cp_time", times))
+        return;
+    qint64 total = 0;
+    for (const long time : times)
+        total += time;
+    updateCpu(times[CP_IDLE], total);
+}
+
+void SystemStats::sampleMemory()
+{
+    unsigned total = 0;
+    unsigned free = 0;
+    unsigned inactive = 0;
+    if (!readSysctl("vm.stats.vm.v_page_count", total) || !readSysctl("vm.stats.vm.v_free_count", free)
+        || !readSysctl("vm.stats.vm.v_inactive_count", inactive))
+        return;
+    const qint64 pageKiB = ::getpagesize() / 1024;
+    updateMemory(total * pageKiB, (qint64(free) + inactive) * pageKiB);
+}
+#else
 void SystemStats::sampleCpu()
 {
     QFile file(QStringLiteral("/proc/stat"));
@@ -73,19 +124,7 @@ void SystemStats::sampleCpu()
     qint64 total = 0;
     for (int i = 1; i <= 8; ++i)
         total += fields[i].toLongLong();
-    const qint64 idle = fields[4].toLongLong() + fields[5].toLongLong();
-
-    const qint64 elapsed = total - m_previousTotal;
-    if (m_previousTotal >= 0 && elapsed > 0) {
-        const double busy = 1.0 - double(idle - m_previousIdle) / double(elapsed);
-        const int cpu = qRound(100 * std::clamp(busy, 0.0, 1.0));
-        if (cpu != m_cpu) {
-            m_cpu = cpu;
-            emit cpuChanged();
-        }
-    }
-    m_previousIdle = idle;
-    m_previousTotal = total;
+    updateCpu(fields[4].toLongLong() + fields[5].toLongLong(), total);
 }
 
 void SystemStats::sampleMemory()
@@ -103,6 +142,27 @@ void SystemStats::sampleMemory()
         else if (line.startsWith("MemAvailable:"))
             available = line.simplified().split(' ').value(1).toLongLong();
     }
+    updateMemory(total, available);
+}
+#endif
+
+void SystemStats::updateCpu(qint64 idle, qint64 total)
+{
+    const qint64 elapsed = total - m_previousTotal;
+    if (m_previousTotal >= 0 && elapsed > 0) {
+        const double busy = 1.0 - double(idle - m_previousIdle) / double(elapsed);
+        const int cpu = qRound(100 * std::clamp(busy, 0.0, 1.0));
+        if (cpu != m_cpu) {
+            m_cpu = cpu;
+            emit cpuChanged();
+        }
+    }
+    m_previousIdle = idle;
+    m_previousTotal = total;
+}
+
+void SystemStats::updateMemory(qint64 total, qint64 available)
+{
     if (total <= 0 || available < 0)
         return;
     const int memory = qRound(100 * (1.0 - double(available) / double(total)));
@@ -120,9 +180,13 @@ void SystemStats::sampleMemory()
 
 void SystemStats::refreshDetails()
 {
+#ifdef __FreeBSD__
+    m_temperature = readTemperature();
+#else
     bool ok = false;
     const int millidegrees = readLine(m_temperatureFile).toInt(&ok);
     m_temperature = ok ? qRound(millidegrees / 1000.0) : -1;
+#endif
 
     const QStorageInfo root = QStorageInfo::root();
     const double used = double(root.bytesTotal() - root.bytesFree());

@@ -5,7 +5,8 @@
 #include <QTimer>
 #include <QtQml/qqmlregistration.h>
 
-// Default sink volume, followed and changed through pactl.
+// Default sink volume, followed and changed through pactl. On
+// FreeBSD, the volume of the default sound card (src/freebsd/volume.cpp).
 class Volume : public QObject
 {
     Q_OBJECT
@@ -29,19 +30,23 @@ signals:
     void changed();
 
 private:
-    void subscribe();
     void read();
+#ifndef __FreeBSD__
+    void subscribe();
     void write();
+#endif
     void update(int level, bool muted);
 
+#ifndef __FreeBSD__
     QProcess m_events;
     QProcess m_reader;
     QProcess m_writer;
     // Changes to send when the writer is free. Only the last volume counts.
     int m_pendingLevel = -1;
     bool m_pendingMute = false;
-    QTimer m_refresh;
     QTimer m_retry;
+#endif
+    QTimer m_refresh;
     int m_level = -1;
     bool m_muted = false;
 };

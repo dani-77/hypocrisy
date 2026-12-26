@@ -4,7 +4,14 @@
 #include <cstdio>
 #include <cstdlib>
 #include <poll.h>
+#ifdef __FreeBSD__
+#include <sys/types.h>
+#include <sys/ioctl.h>
+#include <libutil.h>
+#include <termios.h>
+#else
 #include <pty.h>
+#endif
 #include <sys/wait.h>
 #include <unistd.h>
 #include <xcb/xcb.h>
@@ -17,7 +24,7 @@ int hostCmus()
         return 1;
     }
 
-    const winsize size{24, 80, 0, 0};
+    winsize size{24, 80, 0, 0};
     int terminal = -1;
     const pid_t child = forkpty(&terminal, nullptr, nullptr, &size);
     if (child < 0) {

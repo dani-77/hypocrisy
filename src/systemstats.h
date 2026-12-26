@@ -4,7 +4,8 @@
 #include <QTimer>
 #include <QtQml/qqmlregistration.h>
 
-// CPU and memory use in percent, sampled from /proc. -1 while unknown.
+// CPU and memory use in percent, sampled from /proc, or with sysctl on
+// FreeBSD. -1 while unknown.
 class SystemStats : public QObject
 {
     Q_OBJECT
@@ -45,13 +46,18 @@ private:
     void sample();
     void sampleCpu();
     void sampleMemory();
+    void updateCpu(qint64 idle, qint64 total);
+    // In KiB.
+    void updateMemory(qint64 total, qint64 available);
 
     QTimer m_timer;
     int m_cpu = -1;
     int m_memory = -1;
     double m_memoryUsed = 0;
     double m_memoryTotal = 0;
+#ifndef __FreeBSD__
     QString m_temperatureFile;
+#endif
     int m_temperature = -1;
     int m_disk = -1;
     qint64 m_previousIdle = -1;

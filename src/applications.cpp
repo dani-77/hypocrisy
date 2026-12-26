@@ -128,7 +128,7 @@ void Applications::launch(const QString &id)
 QStringList Applications::terminal()
 {
     const QStringList candidates{qEnvironmentVariable("TERMINAL"), u"st"_s, u"alacritty"_s, u"kitty"_s,
-                                 u"xfce4-terminal"_s, u"terminator"_s, u"wezterm"_s, u"xterm"_s};
+                                 u"xfce4-terminal"_s, u"terminator"_s, u"wezterm"_s, u"xterm"_s, u"foot"_s};
     for (const QString &candidate : candidates) {
         const QString path = candidate.isEmpty() ? QString() : QStandardPaths::findExecutable(candidate);
         if (path.isEmpty())

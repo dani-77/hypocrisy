@@ -3,7 +3,8 @@
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
 
-// Backlight of the built-in screen, through /sys/class/backlight.
+// Backlight of the built-in screen, through /sys/class/backlight. On
+// FreeBSD, through backlight(4) (src/freebsd/brightness.cpp).
 class Brightness : public QObject
 {
     Q_OBJECT
@@ -24,7 +25,9 @@ signals:
     void levelChanged();
 
 private:
+#ifndef __FreeBSD__
     int read(const char *name) const;
+#endif
     void setLevel(int raw, int max);
 
     QString m_device;
