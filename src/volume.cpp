@@ -1,5 +1,6 @@
 #include "volume.h"
 
+#include <QFileInfo>
 #include <QProcessEnvironment>
 #include <QRegularExpression>
 
@@ -12,6 +13,19 @@ using namespace std::chrono_literals;
 namespace {
 constexpr int MaxVolume = 100;
 const QString Sink = QStringLiteral("@DEFAULT_SINK@");
+
+// Without a server, pactl starts a PulseAudio of its own (libpulse's
+// autospawn). When the shell comes up before pipewire-pulse, that one takes the
+// sound card and leaves PipeWire without it.
+bool serverListening()
+{
+    if (qEnvironmentVariableIsSet("PULSE_SERVER"))
+        return true;
+    QString directory = qEnvironmentVariable("PULSE_RUNTIME_PATH");
+    if (directory.isEmpty())
+        directory = qEnvironmentVariable("XDG_RUNTIME_DIR") + QStringLiteral("/pulse");
+    return QFileInfo::exists(directory + QStringLiteral("/native"));
+}
 }
 
 Volume::Volume(QObject *parent) : QObject(parent)
@@ -90,6 +104,10 @@ Volume::~Volume()
 void Volume::subscribe()
 {
     m_retry.setInterval(2s);
+    if (!serverListening()) {
+        m_retry.start();
+        return;
+    }
     m_events.start(QStringLiteral("pactl"), {QStringLiteral("subscribe")});
 }
 
