@@ -15,7 +15,8 @@ Work in progress. So far:
 - a system monitor, with the processes using the most CPU or memory. Click the
   CPU or the memory to open it;
 - an application launcher that also calculates: type `15% * 80` or `sqrt(2)`, and
-  Enter copies the result;
+  Enter copies the result. It also finds the screen lock, suspend and the menus
+  of the shell;
 - a dashboard with the system, the weather, the music, the network and the
   session;
 - a music picker that plays albums in cmus;

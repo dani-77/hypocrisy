@@ -8,6 +8,22 @@ MenuWindow {
 
     property var results: []
 
+    // Nothing here ends the session at once: Enter is too easy to press.
+    readonly property var actions: [
+        { name: "Lock screen", comment: "Lock the session", glyph: "󰌾", words: "", session: "lock" },
+        { name: "Suspend", comment: "Suspend the computer", glyph: "󰒲", words: "sleep", session: "suspend" },
+        { name: "Session menu", comment: "Restart, shut down or log out", glyph: "󰐥",
+          words: "restart reboot shut down shutdown poweroff log out logout exit", menu: "session" },
+        { name: "Dashboard", comment: "System, weather, music and network", glyph: "󰕮", words: "weather network", menu: "dashboard" },
+        { name: "Music", comment: "Choose an album", glyph: "󰎈", words: "album cmus", menu: "music" },
+        { name: "System monitor", comment: "Processes using the CPU and memory", glyph: "󰍛",
+          words: "cpu memory ram processes", menu: "monitor" },
+        { name: "Wallpaper", comment: "Choose the wallpaper and the colors", glyph: "󰸉",
+          words: "background theme colors", menu: "wallpaper" }
+    ]
+
+    signal menuRequested(string name, var screen)
+
     boxWidth: Math.min(560, targetScreen.width - 20)
     boxHeight: Math.min(420, targetScreen.height - 20)
     title: "Hypocrisy Launcher"
@@ -15,7 +31,7 @@ MenuWindow {
     borderColor: Colors.magenta
 
     function refresh() {
-        const found = Applications.search(search.text);
+        const found = withActions(Applications.search(search.text));
         const value = Calculator.evaluate(search.text);
         if (value !== null) {
             const answer = Calculator.format(value, Qt.locale().decimalPoint);
@@ -24,6 +40,28 @@ MenuWindow {
         results = found;
         resultsList.currentIndex = 0;
         resultsList.positionViewAtBeginning();
+    }
+
+    // Only the start of a word finds an action, ranked as in Applications.
+    function actionRank(action, query) {
+        const name = action.name.toLowerCase();
+        if (name.startsWith(query))
+            return 0;
+        if (name.includes(" " + query))
+            return 1;
+        return (" " + action.words).includes(" " + query) ? 3 : -1;
+    }
+
+    // Programs go before the actions that match as well.
+    function withActions(programs) {
+        const query = search.text.trim().toLowerCase();
+        if (!query)
+            return programs;
+        const list = [];
+        for (let rank = 0; rank <= 3; ++rank)
+            list.push(...programs.filter(program => program.rank === rank),
+                      ...actions.filter(action => actionRank(action, query) === rank));
+        return list;
     }
 
     function moveSelection(delta) {
@@ -41,6 +79,11 @@ MenuWindow {
         hide();
         if (result.id !== undefined)
             Applications.launch(result.id);
+        // Let the popup give up the keyboard and pointer first.
+        else if (result.session !== undefined)
+            Qt.callLater(() => Session.run(result.session));
+        else if (result.menu !== undefined)
+            Qt.callLater(() => menuRequested(result.menu, targetScreen));
     }
 
     function copy(text) {

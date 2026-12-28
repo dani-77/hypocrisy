@@ -19,7 +19,8 @@ class Applications : public QObject
 public:
     explicit Applications(QObject *parent = nullptr);
 
-    // Matches as { id, name, comment, icon }, the best first.
+    // Matches as { id, name, comment, icon, rank }, the best first. Rank 0 starts
+    // with the query, and 3 only has it in the description or the keywords.
     Q_INVOKABLE QVariantList search(const QString &query) const;
     Q_INVOKABLE void launch(const QString &id);
     Q_INVOKABLE void runInTerminal(const QStringList &command, const QString &directory = {});

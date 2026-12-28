@@ -108,7 +108,7 @@ QVariantList Applications::search(const QString &text) const
     QVariantList result;
     for (const auto &[score, entry] : matches) {
         result << QVariantMap{{u"id"_s, entry->id}, {u"name"_s, entry->name},
-                              {u"comment"_s, entry->comment}, {u"icon"_s, entry->icon}};
+                              {u"comment"_s, entry->comment}, {u"icon"_s, entry->icon}, {u"rank"_s, score}};
     }
     return result;
 }

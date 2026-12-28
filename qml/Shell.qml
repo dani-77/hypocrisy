@@ -30,7 +30,15 @@ Item {
         }
     }
 
-    Launcher { id: launcher; onOpened: shell.closeOthers(launcher) }
+    Launcher {
+        id: launcher
+        onOpened: shell.closeOthers(launcher)
+        onMenuRequested: (name, screen) => {
+            const menus = { session: sessionMenu, dashboard: dashboard, music: musicPicker,
+                            monitor: systemMonitor, wallpaper: wallpaperPicker };
+            menus[name].openOn(screen);
+        }
+    }
     SessionMenu { id: sessionMenu; onOpened: shell.closeOthers(sessionMenu) }
     WallpaperPicker { id: wallpaperPicker; onOpened: shell.closeOthers(wallpaperPicker) }
     Osd { id: osd }
