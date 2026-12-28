@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Hypocrisy
+import "Calculator.js" as Calculator
 
 MenuWindow {
     id: launcher
@@ -14,7 +15,13 @@ MenuWindow {
     borderColor: Colors.magenta
 
     function refresh() {
-        results = Applications.search(search.text);
+        const found = Applications.search(search.text);
+        const value = Calculator.evaluate(search.text);
+        if (value !== null) {
+            const answer = Calculator.format(value, Qt.locale().decimalPoint);
+            found.unshift({ name: "= " + answer, comment: "Press Enter to copy", glyph: "󰃬", answer: answer });
+        }
+        results = found;
         resultsList.currentIndex = 0;
         resultsList.positionViewAtBeginning();
     }
@@ -25,12 +32,25 @@ MenuWindow {
     }
 
     function launch(index) {
-        const app = results[index];
-        if (!app)
+        const result = results[index];
+        if (!result)
             return;
+        // Before hiding: Wayland only lets the focused window copy.
+        if (result.answer !== undefined)
+            copy(result.answer);
         hide();
-        Applications.launch(app.id);
+        if (result.id !== undefined)
+            Applications.launch(result.id);
     }
+
+    function copy(text) {
+        clipboard.text = text;
+        clipboard.selectAll();
+        clipboard.copy();
+    }
+
+    // QML only reaches the clipboard through a text item.
+    TextEdit { id: clipboard; visible: false; textFormat: TextEdit.PlainText }
 
     onOpened: {
         search.clear();
@@ -84,7 +104,7 @@ MenuWindow {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !search.text
-                    text: "Search applications…"
+                    text: "Search or calculate…"
                     color: Colors.fgDark
                     font: search.font
                 }
@@ -124,10 +144,22 @@ MenuWindow {
                     anchors.rightMargin: 12
                     spacing: 12
 
+                    Text {
+                        Layout.preferredWidth: 28
+                        visible: row.modelData.glyph !== undefined
+                        horizontalAlignment: Text.AlignHCenter
+                        text: row.modelData.glyph ?? ""
+                        color: Colors.magenta
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 22
+                    }
+
                     Image {
+                        visible: row.modelData.glyph === undefined
                         Layout.preferredWidth: 28
                         Layout.preferredHeight: 28
-                        source: "image://icon/" + encodeURIComponent(row.modelData.icon || "application-x-executable")
+                        source: row.modelData.glyph !== undefined ? ""
+                            : "image://icon/" + encodeURIComponent(row.modelData.icon || "application-x-executable")
                         sourceSize: Qt.size(28, 28)
                         fillMode: Image.PreserveAspectFit
                     }
@@ -165,7 +197,7 @@ MenuWindow {
             Text {
                 anchors.centerIn: parent
                 visible: launcher.results.length === 0
-                text: "No applications found"
+                text: "Nothing found"
                 color: Colors.fgDark
                 font.family: "monospace"
             }

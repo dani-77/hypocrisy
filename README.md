@@ -14,7 +14,8 @@ Work in progress. So far:
   change the power profile;
 - a system monitor, with the processes using the most CPU or memory. Click the
   CPU or the memory to open it;
-- an application launcher;
+- an application launcher that also calculates: type `15% * 80` or `sqrt(2)`, and
+  Enter copies the result;
 - a dashboard with the system, the weather, the music, the network and the
   session;
 - a music picker that plays albums in cmus;

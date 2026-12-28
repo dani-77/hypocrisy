@@ -37,6 +37,7 @@ set_source_files_properties(qml/Colors.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE
 set(QML_FILES
     qml/Background.qml
     qml/Bar.qml
+    qml/Calculator.js
     qml/Colors.qml
     qml/Dashboard.qml
     qml/Launcher.qml
@@ -133,6 +134,11 @@ if(BUILD_TESTING)
     target_include_directories(desktopentry_test PRIVATE src)
     target_link_libraries(desktopentry_test PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME desktopentry COMMAND desktopentry_test)
+
+    qt_add_executable(calculator_test tests/calculator_test.cpp)
+    target_compile_definitions(calculator_test PRIVATE QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
+    target_link_libraries(calculator_test PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
+    add_test(NAME calculator COMMAND calculator_test)
 endif()
 
 install(TARGETS hypocrisy RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
