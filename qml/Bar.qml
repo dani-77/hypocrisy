@@ -17,6 +17,7 @@ Window {
     signal sessionRequested
     signal calendarRequested(real center)
     signal volumeChanged
+    signal soundRequested(real center)
     signal monitorRequested(string tab)
     signal trayMenuRequested(var item, real center)
 
@@ -283,6 +284,8 @@ Window {
             }
 
             Label {
+                id: volumeLabel
+
                 visible: Volume.level >= 0
                 text: (Volume.muted ? "󰝟 " : "󰕾 ") + Volume.level + "%"
                 color: volumeHover.hovered ? Colors.magenta : Colors.fg
@@ -297,6 +300,12 @@ Window {
                         Volume.toggleMute();
                         bar.volumeChanged();
                     }
+                }
+
+                TapHandler {
+                    enabled: Mixer.supported
+                    acceptedButtons: Qt.RightButton
+                    onTapped: bar.soundRequested(metrics.x + volumeLabel.x + volumeLabel.width / 2)
                 }
 
                 // Drag up or down: 12 pixels are a step of 5%.

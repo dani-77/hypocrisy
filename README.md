@@ -14,6 +14,8 @@ Work in progress. So far:
   change the power profile;
 - a system monitor, with the processes using the most CPU or memory. Click the
   CPU or the memory to open it;
+- a sound panel, to choose the output and the microphone and set the volume of
+  each program. Right click the volume to open it;
 - a calendar. Click the clock to open it, and use the arrows or the wheel to
   change the month;
 - an application launcher that also calculates: type `15% * 80` or `sqrt(2)`, and
@@ -66,6 +68,7 @@ brightness come from the base system, so NetworkManager, `pactl` and
   passwordless `sudo`. Brightness needs access to `/dev/backlight`.
 - The network button opens `nmtui`, which FreeBSD does not have: provide a
   program with that name.
+- There is no sound panel.
 - Matugen and power-profiles-daemon have no package.
 
 ## Build

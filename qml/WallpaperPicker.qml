@@ -162,8 +162,7 @@ MenuWindow {
 
             Text { text: "Theme mix"; color: Colors.fg }
 
-            Slider {
-                id: mixSlider
+            LevelSlider {
                 Layout.fillWidth: true
                 from: 0
                 to: 1
@@ -171,30 +170,6 @@ MenuWindow {
                 value: Theme.mix
                 enabled: Colors.paletteValid
                 onMoved: Theme.mix = value
-
-                background: Rectangle {
-                    x: mixSlider.leftPadding
-                    y: mixSlider.topPadding + (mixSlider.availableHeight - height) / 2
-                    width: mixSlider.availableWidth
-                    height: 5
-                    radius: 3
-                    color: Colors.muted
-                    Rectangle {
-                        width: parent.width * mixSlider.visualPosition
-                        height: parent.height
-                        radius: parent.radius
-                        color: Colors.magenta
-                    }
-                }
-                handle: Rectangle {
-                    x: mixSlider.leftPadding + mixSlider.visualPosition * (mixSlider.availableWidth - width)
-                    y: mixSlider.topPadding + (mixSlider.availableHeight - height) / 2
-                    implicitWidth: 14
-                    implicitHeight: 14
-                    radius: 7
-                    color: Colors.magenta
-                    opacity: mixSlider.enabled ? 1 : 0.55
-                }
             }
 
             Text { text: Math.round(Theme.mix * 100) + "%"; color: Colors.fg }

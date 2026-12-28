@@ -30,6 +30,7 @@ constexpr Command Commands[] = {
     {"session", "open"},     {"session", "close"},   {"session", "toggle"},
     {"monitor", "open"},     {"monitor", "close"},   {"monitor", "toggle"},
     {"volume", "up"},        {"volume", "down"},     {"volume", "mute"},  {"volume", "show"},
+    {"sound", "open"},       {"sound", "close"},     {"sound", "toggle"},
     {"brightness", "up"},    {"brightness", "down"}, {"brightness", "show"},
     {"power", "cycle"},      {"power", "show"},
     {"wallpaper", "open"},   {"wallpaper", "close"}, {"wallpaper", "toggle"},

@@ -43,12 +43,14 @@ set(QML_FILES
     qml/Colors.qml
     qml/Dashboard.qml
     qml/Launcher.qml
+    qml/LevelSlider.qml
     qml/MediaKeys.qml
     qml/MenuWindow.qml
     qml/MusicPicker.qml
     qml/Osd.qml
     qml/SessionMenu.qml
     qml/Shell.qml
+    qml/SoundPanel.qml
     qml/SystemMonitor.qml
     qml/Tray.qml
     qml/TrayMenu.qml
@@ -88,11 +90,14 @@ qt_add_qml_module(hypocrisy
         src/iconprovider.cpp src/iconprovider.h
         src/ipc.cpp src/ipc.h
         src/layershell.cpp src/layershell.h
+        src/mixer.cpp src/mixer.h
         src/mpris.cpp src/mpris.h
         src/network.h
+        src/pactlparser.cpp src/pactlparser.h
         src/popupgrab.h
         src/powerprofile.cpp src/powerprofile.h
         src/processes.cpp src/processes.h
+        src/pulse.h
         src/rootpixmap.cpp src/rootpixmap.h
         src/session.cpp src/session.h
         src/systemstats.cpp src/systemstats.h
@@ -138,6 +143,11 @@ if(BUILD_TESTING)
     target_include_directories(desktopentry_test PRIVATE src)
     target_link_libraries(desktopentry_test PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME desktopentry COMMAND desktopentry_test)
+
+    qt_add_executable(pactlparser_test tests/pactlparser_test.cpp src/pactlparser.cpp)
+    target_include_directories(pactlparser_test PRIVATE src)
+    target_link_libraries(pactlparser_test PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME pactlparser COMMAND pactlparser_test)
 
     qt_add_executable(calculator_test tests/calculator_test.cpp)
     target_compile_definitions(calculator_test PRIVATE QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")

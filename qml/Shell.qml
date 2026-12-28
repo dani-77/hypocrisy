@@ -24,7 +24,7 @@ Item {
 
     // One at a time: a command can open a menu while another is open.
     function closeOthers(opened) {
-        for (const menu of [launcher, sessionMenu, wallpaperPicker, musicPicker, trayMenu, dashboard, systemMonitor, calendar]) {
+        for (const menu of [launcher, sessionMenu, wallpaperPicker, musicPicker, trayMenu, dashboard, systemMonitor, calendar, soundPanel]) {
             if (menu !== opened)
                 menu.hide();
         }
@@ -35,7 +35,7 @@ Item {
         onOpened: shell.closeOthers(launcher)
         onMenuRequested: (name, screen) => {
             const menus = { session: sessionMenu, dashboard: dashboard, music: musicPicker,
-                            monitor: systemMonitor, calendar: calendar, wallpaper: wallpaperPicker };
+                            monitor: systemMonitor, calendar: calendar, sound: soundPanel, wallpaper: wallpaperPicker };
             menus[name].openOn(screen);
         }
     }
@@ -51,6 +51,7 @@ Item {
     MusicPicker { id: musicPicker; onOpened: shell.closeOthers(musicPicker) }
     SystemMonitor { id: systemMonitor; onOpened: shell.closeOthers(systemMonitor) }
     Calendar { id: calendar; onOpened: shell.closeOthers(calendar) }
+    SoundPanel { id: soundPanel; onOpened: shell.closeOthers(soundPanel) }
     TrayMenu { id: trayMenu; onOpened: shell.closeOthers(trayMenu) }
     Dashboard {
         id: dashboard
@@ -80,11 +81,12 @@ Item {
             clockText: shell.clockText
             launcherOpen: launcher.visible && launcher.targetScreen === modelData
             sessionOpen: sessionMenu.visible && sessionMenu.targetScreen === modelData
-            popupOpen: [launcher, sessionMenu, dashboard, musicPicker, trayMenu, systemMonitor, calendar]
+            popupOpen: [launcher, sessionMenu, dashboard, musicPicker, trayMenu, systemMonitor, calendar, soundPanel]
                 .some(menu => menu.visible && menu.targetScreen === modelData)
             onLauncherRequested: launcher.toggleOn(modelData)
             onSessionRequested: sessionMenu.toggleOn(modelData)
             onCalendarRequested: center => calendar.toggleAt(center + x - modelData.virtualX, modelData)
+            onSoundRequested: center => soundPanel.toggleAt(center + x - modelData.virtualX, modelData)
             onTrayMenuRequested: (item, center) => trayMenu.openFor(item, modelData, center + x - modelData.virtualX)
             osdOpen: osd.visible && osd.screen === modelData
             powerProfileLabel: osd.profileLabel
@@ -115,6 +117,9 @@ Item {
                 break;
             case "calendar":
                 shell.control(calendar, action);
+                break;
+            case "sound":
+                shell.control(soundPanel, action);
                 break;
             case "music":
                 switch (action) {
