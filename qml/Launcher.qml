@@ -20,6 +20,7 @@ MenuWindow {
         ...(Mixer.supported ? [{ name: "Sound", comment: "Devices and the volume of each program", glyph: "󰕾",
           words: "volume audio output input microphone speakers headphones", menu: "sound" }] : []),
         { name: "Notifications", comment: "Those not dismissed", glyph: "󰂚", words: "messages do not disturb", menu: "notifications" },
+        { name: "Settings", comment: "Bar, notifications, appearance and system", glyph: "󰒓", words: "preferences options configuration", menu: "settings" },
         { name: "System monitor", comment: "Processes using the CPU and memory", glyph: "󰍛",
           words: "cpu memory ram processes", menu: "monitor" },
         { name: "Wallpaper", comment: "Choose the wallpaper and the colors", glyph: "󰸉",
@@ -207,6 +208,7 @@ MenuWindow {
                         Layout.preferredHeight: 28
                         source: row.modelData.glyph !== undefined ? ""
                             : "image://icon/" + encodeURIComponent(row.modelData.icon || "application-x-executable")
+                                + "?" + Settings.values["appearance/iconTheme"]
                         sourceSize: Qt.size(28, 28)
                         fillMode: Image.PreserveAspectFit
                     }

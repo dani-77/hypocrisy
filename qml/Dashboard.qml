@@ -7,6 +7,7 @@ MenuWindow {
     id: dash
 
     signal musicPickerRequested(var screen)
+    signal settingsRequested(var screen)
 
     readonly property string font: "JetBrainsMono Nerd Font"
     readonly property int fsize: 13
@@ -497,6 +498,17 @@ MenuWindow {
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
+
+            SessionCard {
+                icon: "󰒓"
+                label: "Settings"
+                accent: Colors.magenta
+                onClicked: {
+                    const output = dash.targetScreen;
+                    dash.hide();
+                    Qt.callLater(() => dash.settingsRequested(output));
+                }
+            }
 
             SessionCard {
                 icon: "󰌾"

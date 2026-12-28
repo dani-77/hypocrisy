@@ -34,7 +34,7 @@ MenuWindow {
         if (minutes < 60)
             return minutes + " min";
         return (time.toDateString() === now.toDateString() ? "" : time.toLocaleDateString(Qt.locale(), "ddd d MMM") + "  ")
-            + time.toLocaleTimeString(Qt.locale(), Locale.ShortFormat);
+            + Settings.time(time);
     }
 
     onVisibleChanged: {

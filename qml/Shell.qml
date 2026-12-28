@@ -10,7 +10,7 @@ Item {
     function updateClock() {
         const now = new Date();
         clockText = now.toLocaleDateString(Qt.locale(), "ddd d MMM")
-            + "  " + now.toLocaleTimeString(Qt.locale(), Locale.ShortFormat);
+            + "  " + Settings.time(now);
     }
 
     // A short interval keeps the clock right after suspend.
@@ -24,7 +24,7 @@ Item {
 
     // One at a time: a command can open a menu while another is open.
     function closeOthers(opened) {
-        for (const menu of [launcher, sessionMenu, wallpaperPicker, musicPicker, trayMenu, dashboard, systemMonitor, calendar, soundPanel, notificationCenter]) {
+        for (const menu of [launcher, sessionMenu, wallpaperPicker, musicPicker, trayMenu, dashboard, systemMonitor, calendar, soundPanel, notificationCenter, settingsPanel]) {
             if (menu !== opened)
                 menu.hide();
         }
@@ -36,7 +36,7 @@ Item {
         onMenuRequested: (name, screen) => {
             const menus = { session: sessionMenu, dashboard: dashboard, music: musicPicker,
                             monitor: systemMonitor, calendar: calendar, sound: soundPanel,
-                            notifications: notificationCenter, wallpaper: wallpaperPicker };
+                            notifications: notificationCenter, settings: settingsPanel, wallpaper: wallpaperPicker };
             menus[name].openOn(screen);
         }
     }
@@ -55,11 +55,17 @@ Item {
     SoundPanel { id: soundPanel; onOpened: shell.closeOthers(soundPanel) }
     NotificationCenter { id: notificationCenter; onOpened: shell.closeOthers(notificationCenter) }
     NotificationBanners { osdOpen: osd.visible }
+    SettingsPanel {
+        id: settingsPanel
+        onOpened: shell.closeOthers(settingsPanel)
+        onWallpaperRequested: screen => wallpaperPicker.openOn(screen)
+    }
     TrayMenu { id: trayMenu; onOpened: shell.closeOthers(trayMenu) }
     Dashboard {
         id: dashboard
         onOpened: shell.closeOthers(dashboard)
         onMusicPickerRequested: screen => musicPicker.openOn(screen)
+        onSettingsRequested: screen => settingsPanel.openOn(screen)
     }
 
     Instantiator {
@@ -84,7 +90,7 @@ Item {
             clockText: shell.clockText
             launcherOpen: launcher.visible && launcher.targetScreen === modelData
             sessionOpen: sessionMenu.visible && sessionMenu.targetScreen === modelData
-            popupOpen: [launcher, sessionMenu, dashboard, musicPicker, trayMenu, systemMonitor, calendar, soundPanel, notificationCenter]
+            popupOpen: [launcher, sessionMenu, dashboard, musicPicker, trayMenu, systemMonitor, calendar, soundPanel, notificationCenter, settingsPanel]
                 .some(menu => menu.visible && menu.targetScreen === modelData)
             onLauncherRequested: launcher.toggleOn(modelData)
             onSessionRequested: sessionMenu.toggleOn(modelData)
@@ -131,6 +137,9 @@ Item {
                 case "dnd": Notifications.doNotDisturb = !Notifications.doNotDisturb; break;
                 default: shell.control(notificationCenter, action);
                 }
+                break;
+            case "settings":
+                shell.control(settingsPanel, action);
                 break;
             case "music":
                 switch (action) {

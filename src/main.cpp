@@ -3,6 +3,7 @@
 #include "ipc.h"
 #include "layershell.h"
 #include "notifications.h"
+#include "settings.h"
 #include "trayitem.h"
 #include "wallpaperprovider.h"
 
@@ -56,7 +57,9 @@ int main(int argc, char **argv)
         return 1;
     }
 
+    Settings settings(Settings::defaultPath(), nullptr);
     IconProvider::chooseTheme();
+    QObject::connect(&settings, &Settings::aboutToNotify, &IconProvider::chooseTheme);
     QIcon icon;
     for (const int size : {16, 22, 24, 32, 48, 64, 128, 256})
         icon.addFile(QStringLiteral(":/hypocrisy/assets/icons/%1.png").arg(size));

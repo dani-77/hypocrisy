@@ -28,9 +28,10 @@ Work in progress. So far:
 - a music picker that plays albums in cmus, and controls for any other player
   with MPRIS, such as a browser. `hypocrisy music play-pause` goes to the one
   playing, or to the one that played last;
+- a settings panel, over a small text file;
 - a session menu: lock, suspend, restart, shut down and log out;
 - a volume, brightness and power profile overlay, which also warns when the
-  battery is at 10, 5 and 3%. The last one stays until it is plugged in;
+  battery is at 10, 5 and 3%, or as set. The last one stays until it is plugged in;
 - the wallpaper, with a picker and colors to match, or a backdrop without one.
 
 ## Requirements
@@ -85,19 +86,47 @@ cmake --build build
 
 ## Settings
 
-Environment variables, set before the shell starts:
+`hypocrisy settings open`, Settings in the dashboard, or the launcher. Everything
+applies at once, and the arrow next to a setting puts it back.
 
-- `TERMINAL`: the terminal for `nmtui` and terminal programs. Without it, the
-  first of `st`, `alacritty`, `kitty`, `xfce4-terminal`, `terminator`,
-  `wezterm`, `xterm` and `foot`.
-- `HYPOCRISY_ICON_THEME`: the icon theme. Without it, the one set for GTK 3.
-- `HYPOCRISY_MUSIC_DIR`: where the music is. Without it, the XDG music
-  directory. Albums in the library of cmus are always listed.
-- `HYPOCRISY_WEATHER_LOCATION`: the place for the weather. Without it, wttr.in
-  guesses it from the IP address.
-- `HYPOCRISY_NOTIFICATIONS`: `0` to leave the notifications to another program.
-- `HYPOCRISY_WALLPAPER_DIR`: where the wallpapers are. Without it,
-  `~/Wallpaper`.
+They are kept in `~/.config/hypocrisy/hypocrisy.conf`, which only has what is not
+the default. It can be edited while the shell runs, or copied to another
+computer:
+
+```ini
+[bar]
+clock=24
+cpu=false
+
+[notifications]
+corner=bottom-right
+seconds=8
+
+[weather]
+location=Porto
+```
+
+| Setting | Values |
+| --- | --- |
+| `appearance/corners` | `auto`, `round`, `square` |
+| `appearance/iconTheme` | a theme; without it, the one set for GTK 3 |
+| `bar/weather`, `cpu`, `memory`, `volume`, `network`, `battery` | `true`, `false` |
+| `bar/clock` | `auto`, `24`, `12` |
+| `calendar/firstDay` | `auto`, `monday`, `sunday` |
+| `notifications/enabled` | `true`, `false` |
+| `notifications/seconds` | 2 to 30; 5 by default |
+| `notifications/banners` | how many at the same time, 1 to 8; 4 by default |
+| `notifications/corner` | `top-left`, `top-right`, `bottom-left`, `bottom-right` |
+| `battery/low`, `battery/critical` | percent; 10 and 3 by default |
+| `weather/location` | a place; without it, wttr.in guesses it from the IP address |
+| `programs/terminal` | for `nmtui` and terminal programs; without it, the first of `st`, `alacritty`, `kitty`, `xfce4-terminal`, `terminator`, `wezterm`, `xterm` and `foot` |
+| `folders/music` | without it, the XDG music directory. Albums in the library of cmus are always listed |
+| `folders/wallpapers` | without it, `~/Wallpaper` |
+
+An environment variable set before the shell starts wins over the file, and the
+panel says so: `TERMINAL`, `HYPOCRISY_ICON_THEME`, `HYPOCRISY_MUSIC_DIR`,
+`HYPOCRISY_WALLPAPER_DIR`, `HYPOCRISY_WEATHER_LOCATION` and
+`HYPOCRISY_NOTIFICATIONS` (`0` to leave them to another program).
 
 ## wmd77
 
@@ -209,8 +238,8 @@ Hypocrisy.
 Only one program can show the notifications. While another one is running, such
 as dunst or mako, Hypocrisy leaves them to it, and takes over when it quits. To
 use those of Hypocrisy, remove the other one from where it starts. To keep the
-other one, set `HYPOCRISY_NOTIFICATIONS=0`, so that it does not matter which one
-starts first.
+other one, turn off Show notifications in the settings, so that it does not
+matter which one starts first.
 
 ## Wallpaper
 

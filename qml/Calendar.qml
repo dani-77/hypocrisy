@@ -14,7 +14,13 @@ MenuWindow {
     property date today: new Date()
     // At noon, so that clock changes never move a day.
     property date month: firstOf(today, 0)
-    readonly property int firstDay: Qt.locale().firstDayOfWeek
+    readonly property int firstDay: {
+        switch (Settings.values["calendar/firstDay"]) {
+        case "monday": return 1;
+        case "sunday": return 0;
+        default: return Qt.locale().firstDayOfWeek % 7;
+        }
+    }
     // Always six weeks, so that the height does not change.
     readonly property var days: {
         const offset = (month.getDay() - firstDay + 7) % 7;

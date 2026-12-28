@@ -1,6 +1,7 @@
 #include "notifications.h"
 
 #include "notificationtext.h"
+#include "settings.h"
 
 #include <QCoreApplication>
 #include <QDBusArgument>
@@ -22,8 +23,6 @@ using namespace std::chrono_literals;
 namespace {
 const QString Service = u"org.freedesktop.Notifications"_s;
 constexpr int Tick = 200;
-constexpr int DefaultTimeout = 5500;
-constexpr int MaxBanners = 4;
 constexpr int MaxItems = 50;
 constexpr int PictureSize = 96;
 
@@ -76,8 +75,6 @@ Notifications::Notifications(QObject *parent) : QObject(parent), m_doNotDisturb(
     m_timer.setInterval(Tick);
     connect(&m_timer, &QTimer::timeout, this, &Notifications::tick);
 
-    if (qEnvironmentVariable("HYPOCRISY_NOTIFICATIONS") == "0"_L1)
-        return;
     QDBusConnection bus = QDBusConnection::sessionBus();
     if (!bus.isConnected()
         || !bus.registerObject(u"/org/freedesktop/Notifications"_s, this, QDBusConnection::ExportScriptableContents)) {
@@ -92,6 +89,26 @@ Notifications::Notifications(QObject *parent) : QObject(parent), m_doNotDisturb(
         if (name == Service)
             setActive(false);
     });
+    connect(Settings::instance(), &Settings::changed, this, &Notifications::applySettings);
+    applySettings();
+}
+
+void Notifications::applySettings()
+{
+    limit();
+    emit changed();
+    const bool enabled = Settings::instance()->value(u"notifications/enabled"_s).toBool();
+    if (enabled == m_enabled)
+        return;
+    m_enabled = enabled;
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    if (!enabled) {
+        // Or out of the queue for it.
+        bus.interface()->unregisterService(Service);
+        setActive(false);
+        hideBanners([](const Item &) { return true; });
+        return;
+    }
     const auto reply = bus.interface()->registerService(Service, QDBusConnectionInterface::QueueService,
                                                         QDBusConnectionInterface::AllowReplacement);
     if (reply.value() == QDBusConnectionInterface::ServiceRegistered)
@@ -239,7 +256,7 @@ uint Notifications::Notify(const QString &app, uint replaces, const QString &ico
     if (timeout > 0)
         item.left = std::clamp(timeout, 2000, 60000);
     else if (timeout < 0 && !item.urgent)
-        item.left = DefaultTimeout;
+        item.left = Settings::instance()->value(u"notifications/seconds"_s).toInt() * 1000;
     item.banner = item.urgent || (!m_doNotDisturb && !m_reading);
     item.unread = !m_reading && !item.transient;
     const uint id = item.id;
@@ -256,7 +273,7 @@ uint Notifications::Notify(const QString &app, uint replaces, const QString &ico
 
 void Notifications::limit()
 {
-    int extra = -MaxBanners;
+    int extra = -Settings::instance()->value(u"notifications/banners"_s).toInt();
     for (const Item &item : m_items)
         extra += item.banner;
     // The oldest leave first, and the urgent ones after the others.

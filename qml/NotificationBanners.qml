@@ -1,7 +1,7 @@
 import QtQuick
 import Hypocrisy
 
-// New notifications, under the right end of the bar. All in one window, without
+// New notifications, in a corner of the screen. All in one window, without
 // space between them: it would be black without a compositor.
 Window {
     id: banners
@@ -12,9 +12,11 @@ Window {
 
     screen: Application.screens[0]
     width: Math.min(380, screen.width - 20)
-    height: Math.max(1, Math.min(list.implicitHeight + 2, screen.height - top - 10))
-    readonly property int left: screen.width - width - 10
-    readonly property int top: osdOpen ? 122 : 58
+    height: Math.max(1, Math.min(list.implicitHeight + 2, screen.height - 132))
+    readonly property string corner: Settings.values["notifications/corner"]
+    readonly property int left: corner.endsWith("left") ? 10 : screen.width - width - 10
+    readonly property int top: corner.startsWith("bottom") ? screen.height - height - 10
+        : osdOpen && corner === "top-right" ? 122 : 58
 
     x: screen.virtualX + left
     y: screen.virtualY + top

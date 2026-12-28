@@ -1,6 +1,7 @@
 #include "wallpaper.h"
 
 #include "layershell.h"
+#include "settings.h"
 #include "theme.h"
 #include "wallpaperprovider.h"
 
@@ -127,6 +128,7 @@ QImage WallpaperProvider::requestImage(const QString &id, QSize *size, const QSi
 
 Wallpaper::Wallpaper(QObject *parent) : QObject(parent)
 {
+    connect(Settings::instance(), &Settings::changed, this, &Wallpaper::directoryChanged);
     m_matugen.setStandardInputFile(QProcess::nullDevice());
     m_matugen.setProcessChannelMode(QProcess::MergedChannels);
     connect(&m_matugen, &QProcess::stateChanged, this, &Wallpaper::busyChanged);
@@ -166,7 +168,8 @@ Wallpaper::~Wallpaper()
 
 QString Wallpaper::directory() const
 {
-    return qEnvironmentVariable("HYPOCRISY_WALLPAPER_DIR", QDir::homePath() + "/Wallpaper"_L1);
+    const QString folder = Settings::instance()->folder(u"folders/wallpapers"_s);
+    return folder.isEmpty() ? QDir::homePath() + "/Wallpaper"_L1 : folder;
 }
 
 QStringList Wallpaper::nameFilters() const

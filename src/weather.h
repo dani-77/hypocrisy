@@ -5,7 +5,7 @@
 #include <QTimer>
 #include <QtQml/qqmlregistration.h>
 
-// Current weather from wttr.in, for HYPOCRISY_WEATHER_LOCATION or wherever
+// Current weather from wttr.in, for the place in the settings or wherever
 // the connection seems to be.
 class Weather : public QObject
 {
@@ -33,6 +33,7 @@ private:
 
     QNetworkAccessManager m_network;
     QTimer m_timer;
+    QString m_location;
     QString m_summary;
     QString m_place;
     bool m_failed = false;

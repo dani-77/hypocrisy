@@ -17,7 +17,7 @@ class Wallpaper : public QObject
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
-    Q_PROPERTY(QString directory READ directory CONSTANT)
+    Q_PROPERTY(QString directory READ directory NOTIFY directoryChanged)
     Q_PROPERTY(QStringList nameFilters READ nameFilters CONSTANT)
     // Empty for the backdrop.
     Q_PROPERTY(QString currentPath READ currentPath NOTIFY currentPathChanged)
@@ -42,6 +42,7 @@ public:
     Q_INVOKABLE void restore();
 
 signals:
+    void directoryChanged();
     void currentPathChanged();
     void readyChanged();
     void busyChanged();

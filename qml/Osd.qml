@@ -30,7 +30,7 @@ Window {
         : mode === "battery" ? Battery.level
         : mode === "brightness" ? Brightness.level : Volume.level
     readonly property color accent: mode === "power" ? profile.color
-        : mode === "battery" ? (Battery.level <= 5 ? Colors.red : Colors.yellow)
+        : mode === "battery" ? (Battery.level <= Math.max(5, Settings.values["battery/critical"]) ? Colors.red : Colors.yellow)
         : mode === "brightness" ? Colors.yellow : muted ? Colors.red : Colors.magenta
 
     screen: Application.screens[0]

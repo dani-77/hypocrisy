@@ -1,14 +1,15 @@
 import QtQml
 import Hypocrisy
 
-// Warns once at 10, 5 and 3% of battery, until it is plugged in. The idea is
-// from Pond Interface.
+// Warns once at each of three levels of battery, 10, 5 and 3% by default, until
+// it is plugged in. The idea is from Pond Interface.
 QtObject {
     id: alert
 
     // The last level warned about, or 0.
     property int warned: 0
-    readonly property bool critical: warned === 3
+    readonly property int criticalLevel: Settings.values["battery/critical"]
+    readonly property bool critical: warned > 0 && warned <= criticalLevel
 
     signal raised
     signal cleared
@@ -27,7 +28,9 @@ QtObject {
             // Between two states, or UPower restarting.
             return;
         }
-        const level = Battery.level <= 3 ? 3 : Battery.level <= 5 ? 5 : Battery.level <= 10 ? 10 : 0;
+        // The lowest that has been reached.
+        const level = [criticalLevel, 5, Settings.values["battery/low"]].sort((a, b) => a - b)
+            .find(limit => limit >= criticalLevel && Battery.level <= limit) ?? 0;
         if (level && (!warned || level < warned)) {
             warned = level;
             raised();

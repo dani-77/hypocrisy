@@ -1,5 +1,7 @@
 #include "albums.h"
 
+#include "settings.h"
+
 #include "textfold.h"
 
 #include <QDateTime>
@@ -54,8 +56,7 @@ Albums::Album readTags(const QString &file)
 
 Albums::Albums(QObject *parent) : QObject(parent)
 {
-    m_directory = qEnvironmentVariable("HYPOCRISY_MUSIC_DIR",
-                                       QStandardPaths::writableLocation(QStandardPaths::MusicLocation));
+    connect(Settings::instance(), &Settings::changed, this, &Albums::directoryChanged);
     connect(&m_scan, &QFutureWatcher<Result>::finished, this, [this] {
         const Result result = m_scan.result();
         m_albums = result.albums;
@@ -64,12 +65,18 @@ Albums::Albums(QObject *parent) : QObject(parent)
     });
 }
 
+QString Albums::directory() const
+{
+    const QString folder = Settings::instance()->folder(u"folders/music"_s);
+    return folder.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::MusicLocation) : folder;
+}
+
 void Albums::reload()
 {
     if (m_scan.isRunning())
         return;
     const QString config = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
-    m_scan.setFuture(QtConcurrent::run(scan, m_directory, config + "/cmus/lib.pl"_L1, m_tags));
+    m_scan.setFuture(QtConcurrent::run(scan, directory(), config + "/cmus/lib.pl"_L1, m_tags));
     emit changed();
 }
 

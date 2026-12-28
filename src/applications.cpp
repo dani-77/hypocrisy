@@ -1,5 +1,6 @@
 #include "applications.h"
 
+#include "settings.h"
 #include "textfold.h"
 
 #include <QDir>
@@ -127,7 +128,7 @@ void Applications::launch(const QString &id)
 
 QStringList Applications::terminal()
 {
-    const QStringList candidates{qEnvironmentVariable("TERMINAL"), u"st"_s, u"alacritty"_s, u"kitty"_s,
+    const QStringList candidates{Settings::instance()->value(u"programs/terminal"_s).toString(), u"st"_s, u"alacritty"_s, u"kitty"_s,
                                  u"xfce4-terminal"_s, u"terminator"_s, u"wezterm"_s, u"xterm"_s, u"foot"_s};
     for (const QString &candidate : candidates) {
         const QString path = candidate.isEmpty() ? QString() : QStandardPaths::findExecutable(candidate);
@@ -147,7 +148,7 @@ void Applications::runInTerminal(const QStringList &command, const QString &dire
 {
     const QStringList prefix = terminal();
     if (prefix.isEmpty())
-        qWarning("No terminal found. Set TERMINAL or install a supported one.");
+        qWarning("No terminal found. Choose one in the settings or install a supported one.");
     else
         start(prefix + command, directory);
 }

@@ -52,6 +52,9 @@ set(QML_FILES
     qml/NotificationCenter.qml
     qml/Osd.qml
     qml/SessionMenu.qml
+    qml/SettingRow.qml
+    qml/SettingSwitch.qml
+    qml/SettingsPanel.qml
     qml/Shell.qml
     qml/SoundPanel.qml
     qml/SystemMonitor.qml
@@ -105,6 +108,7 @@ qt_add_qml_module(hypocrisy
         src/pulse.h
         src/rootpixmap.cpp src/rootpixmap.h
         src/session.cpp src/session.h
+        src/settings.cpp src/settings.h
         src/systemstats.cpp src/systemstats.h
         src/systemtray.cpp src/systemtray.h
         src/textfold.h
@@ -158,6 +162,11 @@ if(BUILD_TESTING)
     target_include_directories(notificationtext_test PRIVATE src)
     target_link_libraries(notificationtext_test PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME notificationtext COMMAND notificationtext_test)
+
+    qt_add_executable(settings_test tests/settings_test.cpp src/settings.cpp src/settings.h)
+    target_include_directories(settings_test PRIVATE src)
+    target_link_libraries(settings_test PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Test)
+    add_test(NAME settings COMMAND settings_test)
 
     qt_add_executable(calculator_test tests/calculator_test.cpp)
     target_compile_definitions(calculator_test PRIVATE QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")

@@ -1,5 +1,7 @@
 #include "iconprovider.h"
 
+#include "settings.h"
+
 #include <QFileInfo>
 #include <QIcon>
 #include <QSettings>
@@ -12,16 +14,20 @@ IconProvider::IconProvider() : QQuickImageProvider(QQuickImageProvider::Pixmap) 
 
 void IconProvider::chooseTheme()
 {
-    QString theme = qEnvironmentVariable("HYPOCRISY_ICON_THEME");
+    static const QString original = QIcon::themeName();
+    static const QStringList fallbacks = QIcon::fallbackSearchPaths();
+    QString theme = Settings::instance()->value(u"appearance/iconTheme"_s).toString();
     if (theme.isEmpty()) {
         const QString config = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
         theme = QSettings(config + "/gtk-3.0/settings.ini"_L1, QSettings::IniFormat)
                     .value("Settings/gtk-icon-theme-name").toString();
     }
-    if (!theme.isEmpty())
+    if (theme.isEmpty())
+        theme = original;
+    if (theme != QIcon::themeName())
         QIcon::setThemeName(theme);
     // Old programs still install their icon here.
-    QIcon::setFallbackSearchPaths(QIcon::fallbackSearchPaths() << u"/usr/share/pixmaps"_s
+    QIcon::setFallbackSearchPaths(QStringList(fallbacks) << u"/usr/share/pixmaps"_s
 #ifdef __FreeBSD__
                                                                     << u"/usr/local/share/pixmaps"_s
 #endif
@@ -30,7 +36,7 @@ void IconProvider::chooseTheme()
 
 QPixmap IconProvider::requestPixmap(const QString &id, QSize *size, const QSize &requestedSize)
 {
-    const QString name = QUrl::fromPercentEncoding(id.toUtf8());
+    const QString name = QUrl::fromPercentEncoding(id.section(u'?', 0, 0).toUtf8());
     const QSize wanted = requestedSize.isValid() ? requestedSize : QSize(48, 48);
     QIcon icon;
     if (name.startsWith(u'/')) {

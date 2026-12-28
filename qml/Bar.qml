@@ -181,7 +181,7 @@ Window {
             Label {
                 id: weatherLabel
 
-                visible: bar.width >= 460 && Weather.summary !== ""
+                visible: Settings.values["bar/weather"] && bar.width >= 460 && Weather.summary !== ""
                 text: Weather.summary
 
                 HoverHandler { id: weatherHover }
@@ -259,7 +259,7 @@ Window {
             }
 
             Label {
-                visible: bar.width >= 700 && SystemStats.cpu >= 0
+                visible: Settings.values["bar/cpu"] && bar.width >= 700 && SystemStats.cpu >= 0
                 text: "󰻠 " + SystemStats.cpu + "%"
                 color: cpuHover.hovered ? Colors.magenta : Colors.fg
 
@@ -272,7 +272,7 @@ Window {
             }
 
             Label {
-                visible: bar.width >= 700 && SystemStats.memory >= 0
+                visible: Settings.values["bar/memory"] && bar.width >= 700 && SystemStats.memory >= 0
                 text: "󰍛 " + SystemStats.memory + "%"
                 color: memoryHover.hovered ? Colors.magenta : Colors.fg
 
@@ -287,7 +287,7 @@ Window {
             Label {
                 id: volumeLabel
 
-                visible: Volume.level >= 0
+                visible: Settings.values["bar/volume"] && Volume.level >= 0
                 text: (Volume.muted ? "󰝟 " : "󰕾 ") + Volume.level + "%"
                 color: volumeHover.hovered ? Colors.magenta : Colors.fg
 
@@ -329,6 +329,7 @@ Window {
             }
 
             Label {
+                visible: Settings.values["bar/network"]
                 width: Math.min(implicitWidth, 200)
                 elide: Text.ElideRight
                 color: networkHover.hovered ? Colors.magenta : Colors.fg
@@ -355,7 +356,7 @@ Window {
 
                 readonly property bool charging: Battery.state === Battery.Charging
 
-                visible: Battery.present
+                visible: Settings.values["bar/battery"] && Battery.present
                 text: (charging ? "󰂄 " : "󰁹 ") + Battery.level + "%"
                 color: batteryHover.hovered && bar.powerProfileLabel ? Colors.magenta
                     : charging ? Colors.green : Battery.level < 20 ? Colors.red : Colors.fg

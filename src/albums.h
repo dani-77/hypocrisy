@@ -13,7 +13,7 @@ class Albums : public QObject
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
-    Q_PROPERTY(QString directory READ directory CONSTANT)
+    Q_PROPERTY(QString directory READ directory NOTIFY directoryChanged)
     Q_PROPERTY(int count READ count NOTIFY changed)
     Q_PROPERTY(bool loading READ loading NOTIFY changed)
 
@@ -26,7 +26,7 @@ public:
 
     explicit Albums(QObject *parent = nullptr);
 
-    QString directory() const { return m_directory; }
+    QString directory() const;
     int count() const { return m_albums.size(); }
     bool loading() const { return m_scan.isRunning(); }
 
@@ -35,6 +35,7 @@ public:
     Q_INVOKABLE QVariantList search(const QString &query) const;
 
 signals:
+    void directoryChanged();
     void changed();
 
 private:
@@ -45,7 +46,6 @@ private:
     };
     static Result scan(const QString &directory, const QString &library, const Tags &known);
 
-    QString m_directory;
     QList<Album> m_albums;
     // By first file and its date, so that each album is only read once.
     Tags m_tags;

@@ -8,7 +8,13 @@ QtObject {
     readonly property real mix: paletteValid ? Theme.mix : 0
 
     // The transparent corners of a rounded window are black without a compositor.
-    readonly property int windowRadius: Compositor.running ? 12 : 0
+    readonly property int windowRadius: {
+        switch (Settings.values["appearance/corners"]) {
+        case "round": return 12;
+        case "square": return 0;
+        default: return Compositor.running ? 12 : 0;
+        }
+    }
 
     readonly property color bg: pick("bg", "#1a1b26")
     readonly property color bgDark: pick("bgDark", "#16161e")

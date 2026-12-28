@@ -14,7 +14,7 @@
 
 // The notification server: programs send their notifications here over D-Bus.
 // Only one can run. When there is another, such as dunst, this one waits for it
-// to quit. HYPOCRISY_NOTIFICATIONS=0 turns it off.
+// to quit. The settings can turn it off.
 class Notifications : public QObject, protected QDBusContext
 {
     Q_OBJECT
@@ -100,6 +100,7 @@ private:
 
     static QVariantMap describe(const Item &item);
     void setActive(bool active);
+    void applySettings();
     qsizetype find(uint id) const;
     uint freeId();
     // Off the screen. Transient ones are closed.
@@ -115,6 +116,7 @@ private:
     uint m_lastId = 0;
     int m_revision = 0;
     bool m_active = false;
+    bool m_enabled = false;
     bool m_doNotDisturb = false;
     bool m_reading = false;
     bool m_held = false;
