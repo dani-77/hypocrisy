@@ -21,7 +21,9 @@ Work in progress. So far:
   of the shell;
 - a dashboard with the system, the weather, the music, the network and the
   session;
-- a music picker that plays albums in cmus;
+- a music picker that plays albums in cmus, and controls for any other player
+  with MPRIS, such as a browser. `hypocrisy music play-pause` goes to the one
+  playing, or to the one that played last;
 - a session menu: lock, suspend, restart, shut down and log out;
 - a volume, brightness and power profile overlay, which also warns when the
   battery is at 10, 5 and 3%. The last one stays until it is plugged in;

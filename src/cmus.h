@@ -26,6 +26,7 @@ public:
     bool playing() const { return m_status.state == u"playing"; }
     QString track() const;
 
+    // Answers with refreshed(), also when cmus is not running.
     Q_INVOKABLE void refresh();
     // Starts cmus without a window if it is not running.
     Q_INVOKABLE void start();
@@ -39,6 +40,7 @@ public:
 
 signals:
     void changed();
+    void refreshed();
 
 private:
     struct Status {

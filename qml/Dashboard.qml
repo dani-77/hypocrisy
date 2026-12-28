@@ -363,6 +363,94 @@ MenuWindow {
             }
         }
 
+        // Any other player
+        Rectangle {
+            Layout.fillWidth: true
+            visible: Mpris.available
+            implicitHeight: 56
+            radius: 8
+            color: dash.cardColor
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.margins: 12
+                spacing: 10
+
+                Text {
+                    visible: cover.status !== Image.Ready
+                    text: "󰐌"
+                    textFormat: Text.PlainText
+                    font.family: dash.font
+                    font.pixelSize: 22
+                    color: Colors.blue
+                }
+
+                Image {
+                    id: cover
+
+                    visible: status === Image.Ready
+                    Layout.preferredWidth: 32
+                    Layout.preferredHeight: 32
+                    source: Mpris.cover
+                    sourceSize: Qt.size(64, 64)
+                    asynchronous: true
+                    fillMode: Image.PreserveAspectCrop
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 0
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: Mpris.track
+                        textFormat: Text.PlainText
+                        font.family: dash.font
+                        font.pixelSize: dash.fsize
+                        color: Colors.fgDark
+                        elide: Text.ElideRight
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        visible: Mpris.player !== Mpris.track
+                        text: Mpris.player
+                        textFormat: Text.PlainText
+                        font.family: dash.font
+                        font.pixelSize: dash.fsize - 3
+                        color: dash.mutedLabel
+                        elide: Text.ElideRight
+                    }
+                }
+
+                RowLayout {
+                    spacing: 2
+
+                    TransportButton {
+                        icon: "󰒮"
+                        enabled: Mpris.canGoPrevious
+                        opacity: enabled ? 1 : 0.35
+                        Accessible.name: "Previous track in " + Mpris.player
+                        onClicked: Mpris.previous()
+                    }
+
+                    TransportButton {
+                        icon: Mpris.playing ? "󰏤" : "󰐊"
+                        Accessible.name: "Play or pause " + Mpris.player
+                        onClicked: Mpris.togglePlay()
+                    }
+
+                    TransportButton {
+                        icon: "󰒭"
+                        enabled: Mpris.canGoNext
+                        opacity: enabled ? 1 : 0.35
+                        Accessible.name: "Next track in " + Mpris.player
+                        onClicked: Mpris.next()
+                    }
+                }
+            }
+        }
+
         // Network (nmtui)
         Rectangle {
             Layout.fillWidth: true

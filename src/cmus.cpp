@@ -33,6 +33,8 @@ Cmus::Cmus(QObject *parent) : QObject(parent)
         m_skipping = false;
         m_status = {};
         emit changed();
+        // Nobody waits for an answer that will not come.
+        emit refreshed();
     });
 
     m_startTimer.setInterval(250ms);
@@ -111,8 +113,14 @@ void Cmus::setStatus(const Status &status)
 
 void Cmus::refresh()
 {
-    if (connectToCmus())
-        send("status", [this](const QByteArray &reply) { setStatus(parse(reply)); });
+    if (!connectToCmus()) {
+        emit refreshed();
+        return;
+    }
+    send("status", [this](const QByteArray &reply) {
+        setStatus(parse(reply));
+        emit refreshed();
+    });
 }
 
 QString Cmus::track() const

@@ -42,6 +42,7 @@ Item {
     SessionMenu { id: sessionMenu; onOpened: shell.closeOthers(sessionMenu) }
     WallpaperPicker { id: wallpaperPicker; onOpened: shell.closeOthers(wallpaperPicker) }
     Osd { id: osd; batteryCritical: batteryAlert.critical }
+    MediaKeys { id: mediaKeys }
     BatteryAlert {
         id: batteryAlert
         onRaised: osd.present("battery")
@@ -117,9 +118,9 @@ Item {
                 break;
             case "music":
                 switch (action) {
-                case "play-pause": Cmus.togglePlay(); break;
-                case "next": Cmus.next(); break;
-                case "previous": Cmus.previous(); break;
+                case "play-pause":
+                case "next":
+                case "previous": mediaKeys.press(action); break;
                 default: shell.control(musicPicker, action);
                 }
                 break;

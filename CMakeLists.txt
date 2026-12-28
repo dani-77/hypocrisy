@@ -43,6 +43,7 @@ set(QML_FILES
     qml/Colors.qml
     qml/Dashboard.qml
     qml/Launcher.qml
+    qml/MediaKeys.qml
     qml/MenuWindow.qml
     qml/MusicPicker.qml
     qml/Osd.qml
@@ -87,6 +88,7 @@ qt_add_qml_module(hypocrisy
         src/iconprovider.cpp src/iconprovider.h
         src/ipc.cpp src/ipc.h
         src/layershell.cpp src/layershell.h
+        src/mpris.cpp src/mpris.h
         src/network.h
         src/popupgrab.h
         src/powerprofile.cpp src/powerprofile.h
