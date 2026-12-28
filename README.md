@@ -136,6 +136,31 @@ reserves its own space on each monitor.
 
 In its Wayland session there is nothing to set up either.
 
+## Openbox
+
+The bar reserves its own space and shows the desktops of Openbox. Start it in
+`~/.config/openbox/autostart`:
+
+```sh
+hypocrisy &
+```
+
+Key bindings go inside `<keyboard>` in `~/.config/openbox/rc.xml`, for example:
+
+```xml
+<keybind key="W-space">
+  <action name="Execute"><command>hypocrisy launcher toggle</command></action>
+</keybind>
+<keybind key="W-x">
+  <action name="Execute"><command>hypocrisy session toggle</command></action>
+</keybind>
+<keybind key="XF86AudioRaiseVolume">
+  <action name="Execute"><command>hypocrisy volume up</command></action>
+</keybind>
+```
+
+`openbox --reconfigure` applies them.
+
 ## Wayland
 
 Experimental. With `WAYLAND_DISPLAY` set, Hypocrisy runs on Wayland. The
