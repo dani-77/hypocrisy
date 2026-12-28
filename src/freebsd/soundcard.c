@@ -1,6 +1,7 @@
 #include "soundcard.h"
 
-#include <mixer.h>
+// The one of the base system: src/mixer.h has the same name.
+#include </usr/include/mixer.h>
 #include <stddef.h>
 
 static struct mixer *openMixer(void)
