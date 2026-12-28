@@ -165,8 +165,9 @@ Key bindings go inside `<keyboard>` in `~/.config/openbox/rc.xml`, for example:
 
 Experimental. With `WAYLAND_DISPLAY` set, Hypocrisy runs on Wayland. The
 compositor needs `wlr-layer-shell`, and `ext-workspace-v1` for the workspaces.
-Tried with Whiplash, [wasp](https://github.com/dani-77/wasp) and
-[spitfire](https://github.com/dani-77/spitfire).
+Tried with Whiplash, [wasp](https://github.com/dani-77/wasp),
+[spitfire](https://github.com/dani-77/spitfire) and
+[sway](https://swaywm.org) 1.12.
 
 ## Compositor
 
