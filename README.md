@@ -21,7 +21,8 @@ Work in progress. So far:
   session;
 - a music picker that plays albums in cmus;
 - a session menu: lock, suspend, restart, shut down and log out;
-- a volume, brightness and power profile overlay;
+- a volume, brightness and power profile overlay, which also warns when the
+  battery is at 10, 5 and 3%. The last one stays until it is plugged in;
 - the wallpaper, with a picker and colors to match, or a backdrop without one.
 
 ## Requirements

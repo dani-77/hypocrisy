@@ -41,7 +41,12 @@ Item {
     }
     SessionMenu { id: sessionMenu; onOpened: shell.closeOthers(sessionMenu) }
     WallpaperPicker { id: wallpaperPicker; onOpened: shell.closeOthers(wallpaperPicker) }
-    Osd { id: osd }
+    Osd { id: osd; batteryCritical: batteryAlert.critical }
+    BatteryAlert {
+        id: batteryAlert
+        onRaised: osd.present("battery")
+        onCleared: osd.dropBattery()
+    }
     MusicPicker { id: musicPicker; onOpened: shell.closeOthers(musicPicker) }
     SystemMonitor { id: systemMonitor; onOpened: shell.closeOthers(systemMonitor) }
     TrayMenu { id: trayMenu; onOpened: shell.closeOthers(trayMenu) }

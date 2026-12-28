@@ -2,11 +2,13 @@ import QtQuick
 import QtQuick.Layouts
 import Hypocrisy
 
-// Volume, brightness and power profile overlay.
+// Volume, brightness, power profile and low battery overlay.
 Window {
     id: osd
 
     property string mode: "volume"
+    // Then the battery stays on the overlay, and comes back after the others.
+    property bool batteryCritical: false
     readonly property string profileLabel: {
         switch (PowerProfile.current) {
         case "performance": return "Performance";
@@ -25,8 +27,11 @@ Window {
         }
     }
     readonly property int level: mode === "power" ? profile.level
+        : mode === "battery" ? Battery.level
         : mode === "brightness" ? Brightness.level : Volume.level
-    readonly property color accent: mode === "power" ? profile.color : mode === "brightness" ? Colors.yellow : muted ? Colors.red : Colors.magenta
+    readonly property color accent: mode === "power" ? profile.color
+        : mode === "battery" ? (Battery.level <= 5 ? Colors.red : Colors.yellow)
+        : mode === "brightness" ? Colors.yellow : muted ? Colors.red : Colors.magenta
 
     screen: Application.screens[0]
     width: 300
@@ -53,10 +58,20 @@ Window {
         dismiss.restart();
     }
 
+    function dropBattery() {
+        if (mode === "battery")
+            hide();
+    }
+
     Timer {
         id: dismiss
-        interval: 2500
-        onTriggered: osd.hide()
+        interval: osd.mode === "battery" ? 5000 : 2500
+        onTriggered: {
+            if (osd.batteryCritical)
+                osd.mode = "battery";
+            else
+                osd.hide();
+        }
     }
 
     Rectangle {
@@ -72,7 +87,7 @@ Window {
             spacing: 14
 
             Text {
-                text: osd.mode === "power" ? osd.profile.icon : osd.mode === "brightness" ? "󰃠" : osd.muted ? "󰝟" : "󰕾"
+                text: osd.mode === "power" ? osd.profile.icon : osd.mode === "battery" ? "󰂃" : osd.mode === "brightness" ? "󰃠" : osd.muted ? "󰝟" : "󰕾"
                 color: osd.accent
                 font.family: "JetBrainsMono Nerd Font"
                 font.pixelSize: 22
@@ -93,7 +108,8 @@ Window {
             }
 
             Text {
-                text: osd.mode === "power" ? osd.profileLabel : osd.muted ? "Muted" : osd.level + "%"
+                text: osd.mode === "power" ? osd.profileLabel
+                    : osd.mode === "battery" ? "Battery " + osd.level + "%" : osd.muted ? "Muted" : osd.level + "%"
                 color: Colors.fg
                 font.family: "monospace"
                 font.pixelSize: 13

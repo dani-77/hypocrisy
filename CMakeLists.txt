@@ -37,6 +37,7 @@ set_source_files_properties(qml/Colors.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE
 set(QML_FILES
     qml/Background.qml
     qml/Bar.qml
+    qml/BatteryAlert.qml
     qml/Calculator.js
     qml/Colors.qml
     qml/Dashboard.qml
