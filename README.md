@@ -219,6 +219,12 @@ Tried with Whiplash, [wasp](https://github.com/dani-77/wasp),
 The bar and the menus have rounded corners while a compositor such as picom is
 running, or on Wayland, and square ones otherwise. They change as soon as it starts or stops.
 
+## Without OpenGL
+
+Where OpenGL does not work, such as in some virtual machines, Hypocrisy draws
+without the graphics card. `QT_QUICK_BACKEND=software` makes it do so anywhere,
+with less memory. Qt Quick programs opened from the launcher get it too.
+
 ## Sound
 
 The volume is only in the bar while a sound server is running. Hypocrisy does

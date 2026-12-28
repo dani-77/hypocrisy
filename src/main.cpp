@@ -10,10 +10,27 @@
 #include <QCommandLineParser>
 #include <QGuiApplication>
 #include <QIcon>
+#include <QOffscreenSurface>
+#include <QOpenGLContext>
 #include <QQmlApplicationEngine>
+#include <QQuickWindow>
 
 #include <cstdio>
 #include <cstring>
+
+namespace {
+// Qt Quick aborts without it, such as in some virtual machines.
+bool hasOpenGL()
+{
+    QOpenGLContext context;
+    if (!context.create())
+        return false;
+    QOffscreenSurface surface;
+    surface.setFormat(context.format());
+    surface.create();
+    return context.makeCurrent(&surface);
+}
+}
 
 int main(int argc, char **argv)
 {
@@ -55,6 +72,13 @@ int main(int argc, char **argv)
     if (!ipc.listen()) {
         std::fputs("hypocrisy: already running on this display\n", stderr);
         return 1;
+    }
+
+    // Unless the user already chose how to draw.
+    if (qEnvironmentVariableIsEmpty("QT_QUICK_BACKEND") && qEnvironmentVariableIsEmpty("QSG_RHI_BACKEND")
+        && !hasOpenGL()) {
+        std::fputs("hypocrisy: no OpenGL, drawing without the graphics card\n", stderr);
+        QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
     }
 
     Settings settings(Settings::defaultPath(), nullptr);
