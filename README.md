@@ -154,6 +154,11 @@ action = "spawn"
 arg = "hypocrisy session toggle"
 
 [[bind]]
+key = "M-c"
+action = "spawn"
+arg = "hypocrisy settings toggle"
+
+[[bind]]
 key = "M-y"
 action = "spawn"
 arg = "hypocrisy wallpaper toggle"
@@ -190,6 +195,9 @@ Key bindings go inside `<keyboard>` in `~/.config/openbox/rc.xml`, for example:
 </keybind>
 <keybind key="W-x">
   <action name="Execute"><command>hypocrisy session toggle</command></action>
+</keybind>
+<keybind key="W-c">
+  <action name="Execute"><command>hypocrisy settings toggle</command></action>
 </keybind>
 <keybind key="XF86AudioRaiseVolume">
   <action name="Execute"><command>hypocrisy volume up</command></action>
