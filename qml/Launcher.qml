@@ -15,6 +15,7 @@ MenuWindow {
         { name: "Session menu", comment: "Restart, shut down or log out", glyph: "󰐥",
           words: "restart reboot shut down shutdown poweroff log out logout exit", menu: "session" },
         { name: "Dashboard", comment: "System, weather, music and network", glyph: "󰕮", words: "weather network", menu: "dashboard" },
+        { name: "Calendar", comment: "The month", glyph: "󰃭", words: "date month", menu: "calendar" },
         { name: "Music", comment: "Choose an album", glyph: "󰎈", words: "album cmus", menu: "music" },
         { name: "System monitor", comment: "Processes using the CPU and memory", glyph: "󰍛",
           words: "cpu memory ram processes", menu: "monitor" },

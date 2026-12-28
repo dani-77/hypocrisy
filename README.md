@@ -14,6 +14,8 @@ Work in progress. So far:
   change the power profile;
 - a system monitor, with the processes using the most CPU or memory. Click the
   CPU or the memory to open it;
+- a calendar. Click the clock to open it, and use the arrows or the wheel to
+  change the month;
 - an application launcher that also calculates: type `15% * 80` or `sqrt(2)`, and
   Enter copies the result. It also finds the screen lock, suspend and the menus
   of the shell;

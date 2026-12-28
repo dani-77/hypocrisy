@@ -15,6 +15,7 @@ Window {
 
     signal launcherRequested
     signal sessionRequested
+    signal calendarRequested(real center)
     signal volumeChanged
     signal monitorRequested(string tab)
     signal trayMenuRequested(var item, real center)
@@ -184,7 +185,21 @@ Window {
                 HoverHandler { id: weatherHover }
             }
 
-            Label { text: bar.clockText }
+            Label {
+                id: clockLabel
+
+                readonly property real center: centerRow.x + x + width / 2
+
+                text: bar.clockText
+                color: clockHover.hovered ? Colors.magenta : Colors.fg
+
+                Accessible.role: Accessible.Button
+                Accessible.name: "Open the calendar"
+                Accessible.onPressAction: bar.calendarRequested(center)
+
+                HoverHandler { id: clockHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: bar.calendarRequested(clockLabel.center) }
+            }
         }
 
         Rectangle {

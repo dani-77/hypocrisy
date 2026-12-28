@@ -39,6 +39,7 @@ set(QML_FILES
     qml/Bar.qml
     qml/BatteryAlert.qml
     qml/Calculator.js
+    qml/Calendar.qml
     qml/Colors.qml
     qml/Dashboard.qml
     qml/Launcher.qml
