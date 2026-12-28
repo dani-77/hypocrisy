@@ -182,6 +182,19 @@ Tried with Whiplash, [wasp](https://github.com/dani-77/wasp),
 The bar and the menus have rounded corners while a compositor such as picom is
 running, or on Wayland, and square ones otherwise. They change as soon as it starts or stops.
 
+## Sound
+
+The volume is only in the bar while a sound server is running. Hypocrisy does
+not start one: PulseAudio could take the sound card from PipeWire. If the volume
+is missing, start the server with the session, before Hypocrisy. For PulseAudio:
+
+```sh
+pulseaudio --start
+```
+
+With PipeWire, `pipewire-pulse` has to run too. The volume appears a few seconds
+after the server starts. FreeBSD needs none of this.
+
 ## Tray
 
 Programs with a StatusNotifier icon appear left of the CPU. Left click activates
