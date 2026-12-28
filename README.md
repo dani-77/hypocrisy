@@ -16,6 +16,8 @@ Work in progress. So far:
   CPU or the memory to open it;
 - a sound panel, to choose the output and the microphone and set the volume of
   each program. Right click the volume to open it;
+- notifications, with a history. Click the bell to open it, or right click it so
+  that only urgent ones appear on the screen;
 - a calendar. Click the clock to open it, and use the arrows or the wheel to
   change the month;
 - an application launcher that also calculates: type `15% * 80` or `sqrt(2)`, and
@@ -93,6 +95,7 @@ Environment variables, set before the shell starts:
   directory. Albums in the library of cmus are always listed.
 - `HYPOCRISY_WEATHER_LOCATION`: the place for the weather. Without it, wttr.in
   guesses it from the IP address.
+- `HYPOCRISY_NOTIFICATIONS`: `0` to leave the notifications to another program.
 - `HYPOCRISY_WALLPAPER_DIR`: where the wallpapers are. Without it,
   `~/Wallpaper`.
 
@@ -187,6 +190,14 @@ and the wheel is passed on. Old XEmbed icons are not supported.
 
 Many programs only look for a tray when they start, so start them after
 Hypocrisy.
+
+## Notifications
+
+Only one program can show the notifications. While another one is running, such
+as dunst or mako, Hypocrisy leaves them to it, and takes over when it quits. To
+use those of Hypocrisy, remove the other one from where it starts. To keep the
+other one, set `HYPOCRISY_NOTIFICATIONS=0`, so that it does not matter which one
+starts first.
 
 ## Wallpaper
 

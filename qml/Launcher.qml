@@ -19,6 +19,7 @@ MenuWindow {
         { name: "Music", comment: "Choose an album", glyph: "󰎈", words: "album cmus", menu: "music" },
         ...(Mixer.supported ? [{ name: "Sound", comment: "Devices and the volume of each program", glyph: "󰕾",
           words: "volume audio output input microphone speakers headphones", menu: "sound" }] : []),
+        { name: "Notifications", comment: "Those not dismissed", glyph: "󰂚", words: "messages do not disturb", menu: "notifications" },
         { name: "System monitor", comment: "Processes using the CPU and memory", glyph: "󰍛",
           words: "cpu memory ram processes", menu: "monitor" },
         { name: "Wallpaper", comment: "Choose the wallpaper and the colors", glyph: "󰸉",

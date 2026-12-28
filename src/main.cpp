@@ -2,6 +2,7 @@
 #include "iconprovider.h"
 #include "ipc.h"
 #include "layershell.h"
+#include "notifications.h"
 #include "trayitem.h"
 #include "wallpaperprovider.h"
 
@@ -62,6 +63,7 @@ int main(int argc, char **argv)
     app.setWindowIcon(icon);
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("icon"), new IconProvider);
+    engine.addImageProvider(QStringLiteral("notification"), new NotificationImageProvider);
     engine.addImageProvider(QStringLiteral("tray"), new TrayIconProvider);
     engine.addImageProvider(QStringLiteral("wallpaper"), new WallpaperProvider);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,

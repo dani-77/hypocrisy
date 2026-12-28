@@ -18,6 +18,7 @@ Window {
     signal calendarRequested(real center)
     signal volumeChanged
     signal soundRequested(real center)
+    signal notificationsRequested(real center)
     signal monitorRequested(string tab)
     signal trayMenuRequested(var item, real center)
 
@@ -368,6 +369,30 @@ Window {
                     cursorShape: bar.powerProfileLabel ? Qt.PointingHandCursor : Qt.ArrowCursor
                 }
                 TapHandler { onTapped: PowerProfile.cycle() }
+            }
+
+            Label {
+                id: bell
+
+                function open() {
+                    bar.notificationsRequested(metrics.x + x + width / 2);
+                }
+
+                visible: Notifications.active
+                text: (Notifications.doNotDisturb ? "󰂛" : "󰂚") + (Notifications.unread ? " " + Notifications.unread : "")
+                color: bellHover.hovered || Notifications.unread ? Colors.magenta
+                    : Notifications.doNotDisturb ? Colors.fgDark : Colors.fg
+
+                Accessible.role: Accessible.Button
+                Accessible.name: "Open the notifications"
+                Accessible.onPressAction: open()
+
+                HoverHandler { id: bellHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: bell.open() }
+                TapHandler {
+                    acceptedButtons: Qt.RightButton
+                    onTapped: Notifications.doNotDisturb = !Notifications.doNotDisturb
+                }
             }
         }
     }

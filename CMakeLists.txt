@@ -47,6 +47,9 @@ set(QML_FILES
     qml/MediaKeys.qml
     qml/MenuWindow.qml
     qml/MusicPicker.qml
+    qml/NotificationBanners.qml
+    qml/NotificationCard.qml
+    qml/NotificationCenter.qml
     qml/Osd.qml
     qml/SessionMenu.qml
     qml/Shell.qml
@@ -93,6 +96,8 @@ qt_add_qml_module(hypocrisy
         src/mixer.cpp src/mixer.h
         src/mpris.cpp src/mpris.h
         src/network.h
+        src/notifications.cpp src/notifications.h
+        src/notificationtext.h
         src/pactlparser.cpp src/pactlparser.h
         src/popupgrab.h
         src/powerprofile.cpp src/powerprofile.h
@@ -148,6 +153,11 @@ if(BUILD_TESTING)
     target_include_directories(pactlparser_test PRIVATE src)
     target_link_libraries(pactlparser_test PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME pactlparser COMMAND pactlparser_test)
+
+    qt_add_executable(notificationtext_test tests/notificationtext_test.cpp)
+    target_include_directories(notificationtext_test PRIVATE src)
+    target_link_libraries(notificationtext_test PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME notificationtext COMMAND notificationtext_test)
 
     qt_add_executable(calculator_test tests/calculator_test.cpp)
     target_compile_definitions(calculator_test PRIVATE QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
